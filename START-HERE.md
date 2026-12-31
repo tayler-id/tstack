@@ -9,11 +9,11 @@ This is your setup from home, renamed, brought up to the newest version and made
 
 ## Install
 
-Copy `tstack-1.1.0.zip` over, then:
+Copy `tstack-1.1.1.zip` over, then:
 
 ```sh
-unzip tstack-1.1.0.zip
-cd tstack-1.1.0
+unzip tstack-1.1.1.zip
+cd tstack-1.1.1
 node install.mjs --dry-run
 node install.mjs
 ```
@@ -33,7 +33,7 @@ It lists what works and asks Codex one small question. Fix each line that says `
 The same install puts tstack in Codex when Codex is on the machine. Restart Codex, then:
 
 1. Type `$tstack` and pick `tstack:tayler-mode`, or write it out: `$tstack:tayler-mode fix the login redirect`.
-2. Run `/hooks` once and trust the two tstack hooks. Codex skips them until you do. One asks for `tstack run` after a commit, and the other stops a merge or a push to the main branch.
+2. When Codex starts, it says `Hooks need review` and `2 hooks are new or changed`. Press `2` for `Trust all and continue`, then Enter. Codex skips them until you do. To check later, type `/hooks`: `PreToolUse` and `Stop` each show 1 active. The list doesn't name tstack. One hook asks for `tstack run` after a commit, and the other stops a merge or a push to the main branch.
 
 When Codex writes the change, Claude reviews it, so neither one judges its own work.
 

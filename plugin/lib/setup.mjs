@@ -58,7 +58,7 @@ export function doctor() {
   const x = codexReady(); add(!x.ok ? 'bad' : x.signedIn ? 'ok' : 'warn', 'Codex', x.ok ? `${x.version}${x.signedIn ? ', signed in' : `. ${x.why}`}` : x.why)
   if (x.ok) {
     let toml = ''; try { toml = readFileSync(join(process.env.CODEX_HOME ?? join(homedir(), '.codex'), 'config.toml'), 'utf8') } catch { /* Codex has no settings yet */ }
-    const on = toml.includes('[plugins."tstack@tstack"]'); add(on ? 'ok' : 'warn', 'Codex plugin', on ? 'tstack@tstack. Run /hooks in Codex once to trust its two hooks.' : 'tstack is not in Codex. Run: node install.mjs')
+    const on = toml.includes('[plugins."tstack@tstack"]'); add(on ? 'ok' : 'warn', 'Codex plugin', on ? 'tstack@tstack. If Codex says "Hooks need review" when it starts, choose "Trust all and continue".' : 'tstack is not in Codex. Run: node install.mjs')
   }
   const here = join(claude, 'skills', 'tstack'); const manifest = readJson(join(here, '.claude-plugin', 'plugin.json'), null)
   add(manifest ? 'ok' : 'bad', 'Plugin', manifest ? `tstack ${manifest.version} at ${here}` : `not at ${here}. Run: node install.mjs`)

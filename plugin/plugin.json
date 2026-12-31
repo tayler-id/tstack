@@ -1,11 +1,39 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "tstack",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Tayler's agent workflows for Claude Code: playbooks, principles and a local verification loop that uses Codex as the second reviewer.",
   "author": {
     "name": "Tayler"
   },
   "license": "MIT",
-  "keywords": ["tstack", "tayler-mode", "workflow", "principles", "local-verify", "subagents", "unslop"]
+  "keywords": [
+    "tstack",
+    "tayler-mode",
+    "workflow",
+    "principles",
+    "local-verify",
+    "subagents",
+    "unslop"
+  ],
+  "extensions": {
+    "com.openai": {
+      "hooks": "./hooks/hooks.json",
+      "interface": {
+        "displayName": "tstack",
+        "shortDescription": "Playbooks for real engineering work, proven on this machine",
+        "developerName": "Tayler",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "defaultPrompt": [
+          "Use $tstack:tayler-mode for this task.",
+          "Use $tstack:local-verify to set this repository up."
+        ]
+      }
+    }
+  }
 }

@@ -13,7 +13,7 @@ tstack doctor --live
 
 The install copies the plugin to `~/.claude/skills/tstack` and backs up every file it changes. `doctor` lists what works and what is missing. `--live` asks Codex one small question, so you know the reviewer answers.
 
-When Codex is on the machine, the same install adds tstack to it. Type `$tstack:tayler-mode` there, and run `/hooks` once to trust the two hooks. To add it to Codex alone, from GitHub:
+When Codex is on the machine, the same install adds tstack to it. Type `$tstack:tayler-mode` there, and when Codex starts and says `Hooks need review`, choose `Trust all and continue`. To add it to Codex alone, from GitHub:
 
 ```sh
 codex plugin marketplace add tayler-id/tstack
