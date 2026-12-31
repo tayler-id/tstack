@@ -13,7 +13,9 @@ tstack doctor --live
 
 The install copies the plugin to `~/.claude/skills/tstack` and backs up every file it changes. `doctor` lists what works and what is missing. `--live` asks Codex one small question, so you know the reviewer answers.
 
-When Codex is on the machine, the same install adds tstack to it. Type `$tstack:tayler-mode` there, and when Codex starts and says `Hooks need review`, choose `Trust all and continue`. To add it to Codex alone, from GitHub:
+When Codex is on the machine, the same install adds tstack to it. When Codex starts and says `Hooks need review`, choose `Trust all and continue`.
+
+tstack turns itself on as each session starts, in both tools. You say what you want, and the agent follows `tayler-mode` without being told. The commands below are for when you want one skill in particular. To add it to Codex alone, from GitHub:
 
 ```sh
 codex plugin marketplace add tayler-id/tstack
@@ -50,7 +52,7 @@ tstack spends extra tokens on subagents and review panels. To spend fewer:
 
 - Set a role to `inherit-parent`, or to a smaller model.
 - Shorten a panel list. Each entry runs one agent.
-- Save `/tstack:tayler-mode` for work that needs rigor. A small, obvious edit doesn't.
+- For a small, obvious edit, say "skip tstack" and the agent makes the edit directly.
 
 ## Run your first task
 

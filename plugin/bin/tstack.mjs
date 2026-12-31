@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { ask } from '../lib/ai.mjs'
-import { onBash, onStop } from '../lib/hooks.mjs'
+import { onBash, onStart, onStop } from '../lib/hooks.mjs'
 import { change, features, git, open, saveFeatures, settings, sweep } from '../lib/repo.mjs'
 import { doctor, init, version } from '../lib/setup.mjs'
 import { Stop, readJson, run, tail, writeJson } from '../lib/sh.mjs'
@@ -120,7 +120,7 @@ function set([key, value]) {
 
 async function main() {
   const [command = 'help', ...rest] = process.argv.slice(2)
-  if (command === 'hook') { try { if (!process.env.TSTACK_INNER) ({ stop: onStop, bash: onBash })[rest[0]]?.() } catch { /* A hook never gets in a session's way. */ } return 0 }
+  if (command === 'hook') { try { if (!process.env.TSTACK_INNER) ({ start: onStart, stop: onStop, bash: onBash })[rest[0]]?.() } catch { /* A hook never gets in a session's way. */ } return 0 }
   const { words, o } = options(rest)
   if (o.help || ['help', '--help', '-h'].includes(command)) { say(HELP); return 0 }
   if (['version', '--version', '-v'].includes(command)) { say(version()); return 0 }

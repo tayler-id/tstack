@@ -1,10 +1,26 @@
-import { readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { change, git, open, settings } from './repo.mjs'
+import { PLUGIN } from './setup.mjs'
 import { readJson, writeJson } from './sh.mjs'
 
 const input = () => JSON.parse(readFileSync(0, 'utf8'))
 const passed = (repo, c) => readJson(join(repo.dir, 'passes.json'), {})[`${c.tree} ${c.base}`]
+
+/** As a session starts: turns tstack on, so nobody has to name it. The paths are this install's own, for Claude Code and Codex alike. */
+export function onStart() {
+  let ready = true; try { ready = existsSync(open(input().cwd).config) } catch { /* not a git repository, so there is nothing to set up */ }
+  const lines = [
+    'tstack is on in this session. The user expects it to start by itself and will not name it.',
+    `- When a request will change code, first read ${join(PLUGIN, 'skills', 'tayler-mode', 'SKILL.md')} in full and follow it, exactly as if the user had asked for tayler mode. Do this before your first edit, for small changes too. Say in one short line that tstack is on.`,
+    '- A question, or a request that changes no code, needs no playbook. Just answer it. If the user says to skip tstack, make the change directly.',
+    ...(ready ? [] : [`- This repository is not set up for tstack yet. Before the first code change, set it up as ${join(PLUGIN, 'skills', 'local-verify', 'SKILL.md')} says. Don't ask first, since it changes no tracked file.`]),
+    '- Before you say a code change is done, commit it on a branch of its own and run "tstack run" until it says PASS. Show the user that line.',
+    '- Never push, open a pull request or merge unless the user asks for it in this chat.',
+    '- If you are a subagent, or your prompt asks you only to review or answer, do just that and skip this.',
+  ]
+  console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: lines.join('\n') } }))
+}
 
 /** As a turn ends: when this session committed work that tstack has not passed, asks for it once per commit. */
 export function onStop() {

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, test } from 'node:test'
@@ -73,6 +74,12 @@ describe('tstack', { concurrency: 4 }, () => {
     const p = project(t); assert.equal(p.hook('stop', {}), ''); p.commit('feat: off', DISCOUNT)
     assert.equal(p.hook('stop', { stop_hook_active: true }), ''); assert.equal(JSON.parse(p.hook('stop', {})).decision, 'block'); assert.equal(p.hook('stop', {}), '')
     p.run('run'); assert.equal(p.hook('stop', { session_id: 'other' }), ''); assert.equal(p.hook('stop', { cwd: p.home }), '')
+  })
+  test('Start hook: turns tstack on, asks for setup only where there is none, and is quiet inside a review', (t) => {
+    const p = project(t); const said = (cwd) => JSON.parse(p.hook('start', { cwd })).hookSpecificOutput.additionalContext
+    const here = said(p.dir); assert.match(here, /tstack is on/); assert.ok(existsSync(/read (\S+tayler-mode\/SKILL\.md) in full/.exec(here)[1])); assert.doesNotMatch(here, /not set up/)
+    const bare = join(p.home, 'bare'); execFileSync('git', ['init', '-q', bare]); assert.match(said(bare), /not set up for tstack yet/); assert.doesNotMatch(said(p.home), /not set up/)
+    p.env.TSTACK_INNER = '1'; assert.equal(p.hook('start', {}), '')
   })
   test('Bash hook: refuses a merge and a push to the base, and lets the rest through', (t) => {
     const p = project(t); const no = (command) => p.hook('bash', { tool_input: { command } }).includes('"deny"')

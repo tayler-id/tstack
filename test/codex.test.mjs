@@ -25,10 +25,10 @@ const asks = (env, cwd, method, params) => new Promise((done, fail) => {
   send({ id: 1, method: 'initialize', params: { clientInfo: { name: 'tstack-test', version: '1' }, capabilities: { experimentalApi: true } } })
 })
 
-test('the real Codex finds both hooks and the skills in the package', { skip: missing && 'Codex is not installed' }, async (t) => {
+test('the real Codex finds all three hooks and the skills in the package', { skip: missing && 'Codex is not installed' }, async (t) => {
   const home = temp(t); const env = { ...process.env, CODEX_HOME: home }; const codex = (...a) => spawnSync('codex', a, { env, cwd: home, encoding: 'utf8', timeout: 60_000, stdio: ['ignore', 'pipe', 'pipe'] })
   for (const a of [['marketplace', 'add', PACKAGE], ['add', 'tstack@tstack']]) { const r = codex('plugin', ...a); assert.equal(r.status, 0, r.stderr) }
   const { data } = await asks(env, home, 'hooks/list', { cwds: [home] })
-  assert.deepEqual(data.flatMap((d) => d.hooks).filter((h) => h.pluginId === 'tstack@tstack').map((h) => h.eventName).sort(), ['preToolUse', 'stop'])
+  assert.deepEqual(data.flatMap((d) => d.hooks).filter((h) => h.pluginId === 'tstack@tstack').map((h) => h.eventName).sort(), ['preToolUse', 'sessionStart', 'stop'])
   assert.match(codex('debug', 'prompt-input', 'hi').stdout, /tstack:tayler-mode/)
 })

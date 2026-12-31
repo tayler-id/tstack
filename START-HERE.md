@@ -9,11 +9,11 @@ This is your setup from home, renamed, brought up to the newest version and made
 
 ## Install
 
-Copy `tstack-1.1.1.zip` over, then:
+Copy `tstack-1.2.0.zip` over, then:
 
 ```sh
-unzip tstack-1.1.1.zip
-cd tstack-1.1.1
+unzip tstack-1.2.0.zip
+cd tstack-1.2.0
 node install.mjs --dry-run
 node install.mjs
 ```
@@ -32,8 +32,8 @@ It lists what works and asks Codex one small question. Fix each line that says `
 
 The same install puts tstack in Codex when Codex is on the machine. Restart Codex, then:
 
-1. Type `$tstack` and pick `tstack:tayler-mode`, or write it out: `$tstack:tayler-mode fix the login redirect`.
-2. When Codex starts, it says `Hooks need review` and `2 hooks are new or changed`. Press `2` for `Trust all and continue`, then Enter. Codex skips them until you do. To check later, type `/hooks`: `PreToolUse` and `Stop` each show 1 active. The list doesn't name tstack. One hook asks for `tstack run` after a commit, and the other stops a merge or a push to the main branch.
+1. When Codex starts, it says `Hooks need review` and `3 hooks are new or changed`. Press `2` for `Trust all and continue`, then Enter. Codex skips them until you do. To check later, type `/hooks`: `PreToolUse`, `SessionStart` and `Stop` each show 1 active. The list doesn't name tstack. One hook turns tstack on as a session starts, one asks for `tstack run` after a commit, and one stops a merge or a push to the main branch.
+2. Say what you want, the same way as in Claude Code.
 
 When Codex writes the change, Claude reviews it, so neither one judges its own work.
 
@@ -52,14 +52,16 @@ Read ~/.claude/skills/tstack/docs/AGENT-GUIDE.md in full and set this repository
 ## Every day
 
 ```text
-/tstack:tayler-mode fix the login redirect. it should land on the page I came from.
+fix the login redirect. it should land on the page I came from.
 ```
+
+tstack starts by itself in every session, so you don't have to name it. When you ask for a change, the agent says tstack is on and gets going. When you only ask a question, it just answers.
 
 The agent picks a playbook, does the work on a local branch, runs `tstack run`, fixes what Codex finds, and stops at PASS. Then you push it through the company's process, or tell the agent to.
 
 | You want | Type |
 | --- | --- |
-| Any real task | `/tstack:tayler-mode <goal, and how to check it>` |
+| Any real task | What you want, and how to check it |
 | How a part of the code works | `/tstack:how <question>` |
 | Why it is that way | `/tstack:why <question>` |
 | A design attacked before you build it | `/tstack:interrogate` |

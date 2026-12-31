@@ -2,7 +2,7 @@
 
 Tayler's agent workflows, renamed, set to run on one machine with no CI, and packed to move to another machine.
 
-- `release/tstack-1.1.1.zip` is what you carry over. `START-HERE.md` inside it is for you, and `AGENT-GUIDE.md` is for the agent there.
+- `release/tstack-1.2.0.zip` is what you carry over. `START-HERE.md` inside it is for you, and `AGENT-GUIDE.md` is for the agent there.
 - `upstream/` is the public release tstack is built from, untouched. It isn't in this repository. `upstream.lock.json` names its source and commit, and pins each file by hash.
 - `overlay/` holds the files written for tstack, the `tstack` command among them. `build/edits.mjs` holds each hand edit to an upstream page.
 - `home/` holds the other skills, agents, rules and settings that go beside the plugin.

@@ -2,7 +2,7 @@
 
 ## tstack
 
-- For any engineering task that takes more than one step, start with `/tstack:tayler-mode`. If the slash command can't run for you, read `~/.claude/skills/tstack/skills/tayler-mode/SKILL.md` in full and follow it.
+- tstack starts by itself. I won't name it. For any request that changes code, before your first edit, read `~/.claude/skills/tstack/skills/tayler-mode/SKILL.md` in full and follow it, as if I had typed `/tstack:tayler-mode`. A question needs no playbook.
 - Before you call a code change done, commit it on its own branch and run `tstack run` until it says PASS for that commit. The `tstack:local-verify` skill says how. Paste the line it printed.
 - This company has its own pipeline. Never push, open or edit a pull request, merge, deploy, post to chat or a ticket, or change CI unless I asked for that action in this chat.
 - A repository's own CLAUDE.md, AGENTS.md and contributing guide win over anything here.

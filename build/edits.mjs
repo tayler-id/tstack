@@ -1,6 +1,6 @@
 // Hand edits, made after the rename. Each `old` must be in its file exactly once (or `all: true`), so an upstream
 // release that rewrites one of these lines stops the build here instead of shipping half an edit.
-export const VERSION = '1.1.1'
+export const VERSION = '1.2.0'
 
 // One line that many skills share. `skills` is how many hold it, so a release that rewords it stops the build.
 export const SHARED = [{
