@@ -11,6 +11,11 @@ Before building, tell the user in the conversation what you're about to build an
 that teaches the next agent how to run it. Make sure `docs/plan.md` has a
 `## Feature map and verifier` section that says the same thing, and add it if it's missing.
 
+Where the user's or the repository's rules name another place for the plan, use that place
+wherever this skill says `docs/plan.md`.
+Where those rules say `.claude/` or AGENTS.md needs approval or stays out of the repository, leave
+both uncommitted and tell the user.
+
 A verifier is a small CLI that starts the service and checks every finished feature from
 outside, over HTTP, the way a client sees it. It never imports app code, so a bug shared by the
 app and its tests can't hide. Three things grow with the project, one entry per feature:

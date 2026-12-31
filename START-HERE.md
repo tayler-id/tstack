@@ -9,11 +9,11 @@ This is your setup from home, renamed, brought up to the newest version and made
 
 ## Install
 
-Copy `tstack-1.2.0.zip` over, then:
+Copy `tstack-1.3.0.zip` over, then:
 
 ```sh
-unzip tstack-1.2.0.zip
-cd tstack-1.2.0
+unzip tstack-1.3.0.zip
+cd tstack-1.3.0
 node install.mjs --dry-run
 node install.mjs
 ```
@@ -38,6 +38,18 @@ The same install puts tstack in Codex when Codex is on the machine. Restart Code
 When Codex writes the change, Claude reviews it, so neither one judges its own work.
 
 For Codex alone, without this package, run `codex plugin marketplace add tayler-id/tstack` and then `codex plugin add tstack@tstack`. That gives you the skills and hooks. The `tstack` command and your writing rules come only with this install.
+
+## Keep real people's data out
+
+Before anything goes to a reviewer, tstack looks for Social Security numbers in the change, the commit messages, the checks' output and any question it sends. Teach it this company's own formats in `~/.tstack/private-data.json`, which stays on this machine:
+
+```json
+{ "patterns": [{ "name": "customer ID", "match": "ACME[0-9]{7}", "allow": "ACME00000[0-9][0-9]" }] }
+```
+
+`match` finds the format. `allow` is the made-up range your tests may use. When tstack finds one, it stops and names the file, the line and the kind, never the value. With this file in place, screenshots stay on the machine too, since tstack can't look inside a picture. Add `"pictures": true` to send them. A pattern you name `Social Security number` takes the place of the one built in.
+
+It can't find a name or an address, and the reviewer and your agent can open any file in the repository. Keep real people's data out of the folders you work in.
 
 ## Hand it to the agent there
 
@@ -82,7 +94,28 @@ Nothing they can see. `tstack init` writes a `.tstack` folder and hides it with 
 
 ## Update or remove
 
-A newer package installs over this one with the same command. Your model choices in `~/.claude/rules/tstack-models.md` stay. `node uninstall.mjs` removes what it installed and leaves any file you edited.
+These work in any folder:
+
+| You want | Type |
+| --- | --- |
+| Which version you have | `tstack version` |
+| Whether a newer one is out | `tstack update --check` |
+| The newest version | `tstack update` |
+| The same version put back, when a file is broken | `tstack update --fresh` |
+| A check that all of it works | `tstack doctor --live` |
+
+`tstack update` gets the package from GitHub, installs it and backs up what it replaces. Then quit Claude Code and Codex and open them again. If Codex says `Hooks need review`, press `2`, then Enter.
+
+Version 1.2.0 and older have no `tstack update`. Go to 1.3.0 by hand once:
+
+```sh
+rm -rf /tmp/tstack-new
+git clone https://github.com/tayler-id/tstack /tmp/tstack-new
+unzip -q /tmp/tstack-new/release/tstack-1.3.0.zip -d /tmp/tstack-new
+node /tmp/tstack-new/tstack-1.3.0/install.mjs
+```
+
+Your model choices in `~/.claude/rules/tstack-models.md` stay, and so do your own rules outside the tstack section. `node uninstall.mjs`, in an unzipped package, removes what it installed and leaves any file you edited.
 
 ## If something goes wrong
 
@@ -93,6 +126,9 @@ A newer package installs over this one with the same command. Your model choices
 | Codex isn't signed in | `codex login`, or ask how the company signs in |
 | Codex is blocked or missing | `tstack run --reviewer claude`. The review is weaker, since Claude judges Claude's work |
 | Review blocked three times | Read the findings yourself. `tstack review --reset` starts the count over |
+| It says its checks are off, because Node was not found | Quit the app, open a new terminal window and start it from there |
+| It says its checks are off in this repository | Nothing to do. The agent sets it up before its first code change |
+| It says something looks like personal data | Swap in made-up data. If it was real, tell the person who handles that at the company |
 | The hooks never fire | `tstack doctor` says whether a company policy turns them off. The skills still tell the agent to run the checks |
 
 `LICENSE` files keep the names of the people whose open source work this is built from. Their license requires it, so leave those files in place.

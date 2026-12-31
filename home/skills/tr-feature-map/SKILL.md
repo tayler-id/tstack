@@ -63,6 +63,9 @@ exists, and the rest of the build works from it:
   unquoted `{` as a mapping.
 - `task` is a task number in `docs/plan.md`.
 
+Where the user's or the repository's rules name another place for the plan, use that place
+wherever this skill says `docs/plan.md`.
+
 ## Checklist
 
 - [ ] Every user action from the interview is one entry, and health is first

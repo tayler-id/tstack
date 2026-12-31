@@ -125,7 +125,7 @@ For a Python project, run this from the project root before reading any code:
 uv run ~/.claude/skills/tr-spec/footguns/scan/scan.py .
 ```
 
-It checks the code against the rows in `~/.claude/skills/tr-spec/footguns/` and reads the plan's `## Footguns` table (`docs/plan.md` by default, `--plan FILE` for another). Exit 0 means no hits, 1 means hits, and 2 means the scan itself broke. Exit 2 is a Critical finding, never a pass.
+It checks the code against the rows in `~/.claude/skills/tr-spec/footguns/` and reads the plan's `## Footguns` table (`docs/plan.md` by default, `--plan FILE` for another). Pass `--plan` where the user's or the repository's rules keep the plan somewhere else. Exit 0 means no hits, 1 means hits, and 2 means the scan itself broke. Exit 2 is a Critical finding, never a pass.
 
 The report has three parts. Each one goes into the review's `### Footguns` section:
 

@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { codexReady } from './ai.mjs'
 import { DEFAULTS, findBase, hide } from './repo.mjs'
+import { PRIVATE, rules } from './private.mjs'
 import { out, readJson, writeJson } from './sh.mjs'
 
 export const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -38,7 +39,7 @@ export function detect(top) {
 }
 
 export function init(repo, base) {
-  if (existsSync(repo.config)) return { made: false }
+  if (existsSync(repo.config)) { hide(repo); return { made: false } }
   const found = detect(repo.top); const config = { ...DEFAULTS, base: base ?? findBase(repo.top), gates: found.gates, tests: { ...DEFAULTS.tests, run: found.test } }
   const hidden = hide(repo)
   writeJson(repo.config, config); if (!existsSync(repo.features)) writeJson(repo.features, { features: [] })
@@ -68,6 +69,9 @@ export function doctor() {
     add(missing.length ? 'bad' : 'ok', 'Skills', missing.length ? `missing ${missing.join(', ')}. Install again.` : `${skills} in the plugin`)
   }
   add(existsSync(join(claude, 'rules', 'tstack-models.md')) ? 'ok' : 'warn', 'Model choices', existsSync(join(claude, 'rules', 'tstack-models.md')) ? 'rules/tstack-models.md' : 'no rules/tstack-models.md, so each role uses its default')
+  try {
+    const own = rules(); const names = own.patterns.map((p) => p.name).join(', '); add('ok', 'Personal data', `looks for: ${names}. ${existsSync(PRIVATE) ? `Screenshots ${own.pictures ? 'go to the reviewer' : 'stay on this machine'}` : `Add this company's own formats in ${PRIVATE}`}`)
+  } catch (e) { add('bad', 'Personal data', e.message) }
   const cli = out('/bin/sh', ['-c', 'command -v tstack']); add(cli.ok ? 'ok' : 'warn', 'Command', cli.ok ? cli.text.trim() : `tstack is not on the PATH. Add ~/.local/bin to it, or run: node ${join(here, 'bin', 'tstack.mjs')}`)
   const policy = readJson(POLICY, null)
   if (policy?.allowManagedHooksOnly || policy?.disableAllHooks) add('warn', 'Company policy', 'turns off personal hooks, so nothing reminds a session to verify. The skills still say to.')

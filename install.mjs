@@ -20,7 +20,7 @@ const stamp = new Date().toISOString().replace(/[:.]/g, '-'); const BACKUP = joi
 const hash = (p) => createHash('sha256').update(readFileSync(p)).digest('hex')
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)])
 const old = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : { files: {}, settings: [], blocks: [] }
-const now = { version: JSON.parse(readFileSync(join(FROM, 'plugin', 'plugin.json'), 'utf8')).version, installed: new Date().toISOString(), claude: CLAUDE, files: {}, settings: old.settings ?? [], blocks: [] }
+const now = { version: JSON.parse(readFileSync(join(FROM, 'plugin', 'plugin.json'), 'utf8')).version, installed: new Date().toISOString(), claude: CLAUDE, options: args.filter((a) => ['--plugin-only', '--no-codex'].includes(a)), files: {}, settings: old.settings ?? [], blocks: [] }
 const said = []; const say = (l) => { said.push(l); console.log(l) }
 
 // The package must be whole before anything on this machine changes.
@@ -62,7 +62,7 @@ function block(path, text) {
 say(`tstack ${now.version}${dry ? ', dry run, nothing changes' : ''}`)
 place(join(FROM, 'plugin'), join(CLAUDE, 'skills', 'tstack'), { always: true }); say(`  plugin       ~/${relative(HOME, join(CLAUDE, 'skills', 'tstack'))}`)
 
-const shim = join(HOME, '.local', 'bin', 'tstack'); const script = `#!/bin/sh\nexec node "${join(CLAUDE, 'skills', 'tstack', 'bin', 'tstack.mjs')}" "$@"\n`
+const shim = join(HOME, '.local', 'bin', 'tstack'); const script = `#!/bin/sh\nexec sh "${join(CLAUDE, 'skills', 'tstack', 'bin', 'tstack.sh')}" "$@"\n`
 if (existsSync(shim) && !mine(shim) && readFileSync(shim, 'utf8') !== script) { backup(shim); say('  backed up    ~/.local/bin/tstack') }
 if (!dry) { mkdirSync(dirname(shim), { recursive: true }); writeFileSync(shim, script); chmodSync(shim, 0o755); now.files[shim] = hash(shim) }
 say('  command      ~/.local/bin/tstack')
@@ -114,4 +114,4 @@ if (!dry) {
 if (existsSync(BACKUP)) say(`\nThe files it replaced are in ${BACKUP}`)
 const onPath = (process.env.PATH ?? '').split(':').includes(join(HOME, '.local', 'bin'))
 if (!onPath) say(`\n~/.local/bin is not on your PATH. Add this line to ~/.zshrc (or ~/.bashrc), then open a new terminal:\n  export PATH="$HOME/.local/bin:$PATH"`)
-say(dry ? '\nNothing changed.' : '\nInstalled. Next: open a new terminal, run "tstack doctor --live", then restart Claude Code and Codex.')
+say(dry ? '\nNothing changed.' : '\nInstalled. Next: open a new terminal, run "tstack doctor --live", then quit Claude Code and Codex and open them again. If Codex says "Hooks need review", choose "Trust all and continue".')

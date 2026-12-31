@@ -1,6 +1,6 @@
 {
   "name": "tstack",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Tayler's agent workflows: playbooks, principles and a verification loop that runs on this machine.",
   "author": { "name": "Tayler" },
   "license": "MIT",

@@ -51,7 +51,7 @@ export function hide(repo) {
   const file = existsSync(dirname(path)) ? path : tryGit(repo.top, 'rev-parse', '--path-format=absolute', '--git-path', 'info/exclude')
   mkdirSync(dirname(file), { recursive: true })
   const text = existsSync(file) ? readFileSync(file, 'utf8') : ''
-  const add = ['/.tstack/', '/.claude/skills/verify-*/'].filter((l) => !text.split('\n').includes(l))
+  const add = ['/.tstack/', '/.claude/skills/verify-*/', '/.claude/skills/*-verify/'].filter((l) => !text.split('\n').includes(l))
   if (add.length) appendFileSync(file, `${text && !text.endsWith('\n') ? '\n' : ''}${add.join('\n')}\n`)
   return add
 }
@@ -70,10 +70,11 @@ export function change(repo, config, baseOption) {
   const files = []
   for (let i = 0; i < parts.length; i += 2) files.push({ status: parts[i][0], path: parts[i + 1] })
   const patch = git(repo.top, 'diff', '--no-ext-diff', '--no-color', base, head)
+  const history = git(repo.top, 'log', '--reverse', '-p', '--no-ext-diff', '--no-color', '--no-renames', '--format=commit %h', `${base}..${head}`)
   const messages = git(repo.top, 'log', '--reverse', '--format=%s%n%n%b', `${base}..${head}`)
   const untracked = git(repo.top, 'ls-files', '--others', '--exclude-standard').trim().split('\n').filter(Boolean)
   return {
-    name, base, head, files, patch, messages, untracked,
+    name, base, head, files, patch, history, messages, untracked,
     branch: tryGit(repo.top, 'symbolic-ref', '--short', 'HEAD') ?? head,
     print: createHash('sha256').update(patch).digest('hex'),
     tree: git(repo.top, 'rev-parse', 'HEAD^{tree}').trim(),

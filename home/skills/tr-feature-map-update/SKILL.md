@@ -8,6 +8,9 @@ description: Changes the project's features.yml after planning, moving a feature
 `tr-feature-map` writes `features.yml` during planning. This skill is the only way it changes
 after that, so the map always says what's built.
 
+Where the user's or the repository's rules name another place for the plan, use that place
+wherever this skill says `docs/plan.md`.
+
 ## Status moves
 
 | Move | When | Who calls this skill |

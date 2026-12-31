@@ -11,7 +11,7 @@ These features are touched by the change. "proves" says what a person must be ab
 Their checks ran on the changed code, and each one exited 0:
 {{ran}}
 
-All they printed and saved is under {{evidence}}. Open every output.log. Look at the attached pictures if there are any. Read the source of each check too, since a check that asserts nothing exits 0 as well.
+All they printed and saved is under {{evidence}}. Open every output.log. Look at the attached pictures if there are any. {{held}} Read the source of each check too, since a check that asserts nothing exits 0 as well.
 
 Give each feature one verdict:
 - "works" when the evidence shows the outcome in "proves", reached the way a user would reach it, and covers what this change did to it.

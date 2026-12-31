@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { guard } from './private.mjs'
 import { Stop, out, run, tail } from './sh.mjs'
 
 const helps = new Map()
@@ -30,6 +31,7 @@ export function pick(tool, messages) {
  * `dir` is what it may read, and `also` a second folder holding the diff and the evidence.
  */
 export async function ask({ tool, model, effort, minutes, prompt, schema, dir, also, images = [], into, name }) {
+  guard(prompt, into)
   const log = join(into, `${name}.log`); const answer = join(into, `${name}.answer`); const schemaFile = join(into, `${name}.schema.json`)
   writeFileSync(join(into, `${name}.prompt.md`), prompt)
   if (schema) writeFileSync(schemaFile, JSON.stringify(schema))

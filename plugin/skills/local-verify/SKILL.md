@@ -12,7 +12,7 @@ If the shell can't find `tstack`, run `node ~/.claude/skills/tstack/bin/tstack.m
 ## Set up a repository, once
 
 1. Run `tstack doctor`. Fix each `BAD` line before going on.
-2. Run `tstack init` in the repository. It finds the base branch and the check commands and writes them to `.tstack/config.json`. Git's own local exclude file hides `.tstack/` and `.claude/skills/verify-*/`, so no tracked file changes and teammates never see them.
+2. Run `tstack init` in the repository. It finds the base branch and the check commands and writes them to `.tstack/config.json`. Git's own local exclude file hides `.tstack/`, `.claude/skills/verify-*/` and `.claude/skills/*-verify/`, so no tracked file changes and teammates never see them.
 3. Read the repository's README, its contributing guide and its CI files. Make the gates match what the company's pipeline runs: `tstack gate add <name> "<command>"`. Leave out any step that deploys, publishes, pushes or needs a production secret.
 4. Run each gate by hand once. A gate that fails on the untouched base is a problem in the setup or in the base. Fix the setup, or tell the user. Never weaken the gate.
 5. Set how one test file runs: `tstack set tests.run "<command> {files}"`. When tests need a real install and linked packages aren't enough, also set `tstack set setup "<install command>"`.
@@ -50,7 +50,7 @@ These files stay on this machine. When the user wants the team to have them, the
 3. Fix what it names, commit, and run it again. A stage that already passed on the same diff isn't asked twice.
 4. When it says PASS, report the commit, what each stage found, and the path of the report. Say what the checks don't cover.
 
-Exit code 1 is a failed stage. Exit code 2 means something needs setting up, and nothing was judged. Exit code 3 means stop and ask the user, as when review has blocked three rounds.
+Exit code 1 is a failed stage. Exit code 2 means something needs setting up, and nothing was judged. Exit code 3 means stop and ask the user, as when review has blocked three rounds or something looks like a real person's data.
 
 ## Rules
 

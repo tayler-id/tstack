@@ -3,15 +3,19 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join, resolve } from 'node:path'
 import { ask } from '../lib/ai.mjs'
 import { onBash, onStart, onStop } from '../lib/hooks.mjs'
+import { mask } from '../lib/private.mjs'
 import { change, features, git, open, saveFeatures, settings, sweep } from '../lib/repo.mjs'
 import { doctor, init, version } from '../lib/setup.mjs'
 import { Stop, readJson, run, tail, writeJson } from '../lib/sh.mjs'
 import { gates, prove, review, verify } from '../lib/stages.mjs'
+import { update } from '../lib/update.mjs'
 
 const HELP = `tstack ${version()}: proves a change on this machine. It never pushes, opens a pull request or merges.
 
 Once per machine
   tstack doctor [--live]          what is installed and signed in. --live asks Codex one real question
+  tstack update [--check]         installs the newest tstack. --check only looks. --fresh installs it again
+  tstack version                  which version this is
 Once per repository
   tstack init [--base <branch>]   finds the repository's checks and writes .tstack/, which git ignores
   tstack gate add <name> "<cmd>"  adds or replaces a check command. Also: gate list, gate remove <name>
@@ -46,7 +50,7 @@ function options(argv) {
 }
 
 const STAGES = { gates, prove, review, verify }
-const say = (line) => console.log(line)
+const say = (line) => console.log(mask(String(line)))
 
 async function judge(names, o) {
   const repo = open(); const config = settings(repo); const c = change(repo, config, o.base)
@@ -60,7 +64,7 @@ async function judge(names, o) {
   const report = () => {
     const md = [`# tstack ${results.every((r) => r.ok) && whole ? 'PASS' : results.every((r) => r.ok) ? 'passed these stages' : 'FAIL'}`, '', `- Commit: ${c.head}`, `- Branch: ${c.branch}`, `- Base: ${c.name} at ${c.base}`, `- When: ${new Date().toISOString()}`, '']
     for (const r of results) md.push(`## ${r.name}: ${r.ok ? r.skipped ? `passed (${r.skipped})` : 'passed' : 'failed'}${r.by ? `, by ${r.by}` : ''}`, '', ...(r.summary ? [r.summary, ''] : []), ...r.problems.map((p) => `- BLOCKING: ${p}`), ...r.notes.map((n) => `- Note: ${n}`), '')
-    writeFileSync(join(into, 'report.md'), md.join('\n')); return join(into, 'report.md')
+    writeFileSync(join(into, 'report.md'), mask(md.join('\n'))); return join(into, 'report.md')
   }
   for (const name of names) {
     say(`\n${name}`)
@@ -96,7 +100,7 @@ async function feature(words, o) {
   for (const cmd of f.checks) {
     const log = join(repo.dir, 'seen-failing', `${id}.log`); const r = await run(cmd, [], { cwd: repo.top, shell: true, log, minutes: f.minutes ?? 15, env: { TSTACK_EVIDENCE: join(repo.dir, 'seen-failing'), TSTACK_INNER: '1' } })
     if (r.ok || r.timedOut) { all = false; say(`${r.timedOut ? 'Timed out' : 'Still passes'} with the feature broken: ${cmd}\n  It does not guard what you broke. Fix the check.`); continue }
-    f.seenFailing = { ...f.seenFailing, [cmd]: { at: new Date().toISOString(), broke: broken.slice(0, 4000), said: tail(log, 5) } }; say(`Failed as it should: ${cmd}\n${tail(log, 5).replace(/^/gm, '  ')}`)
+    f.seenFailing = { ...f.seenFailing, [cmd]: { at: new Date().toISOString(), broke: mask(broken.slice(0, 4000)), said: mask(tail(log, 5)) } }; say(`Failed as it should: ${cmd}\n${tail(log, 5).replace(/^/gm, '  ')}`)
   }
   saveFeatures(repo, list); say(all ? '\nRecorded. Now put the code back, and check that git diff is empty.' : ''); return all ? 0 : 1
 }
@@ -121,6 +125,7 @@ function set([key, value]) {
 async function main() {
   const [command = 'help', ...rest] = process.argv.slice(2)
   if (command === 'hook') { try { if (!process.env.TSTACK_INNER) ({ start: onStart, stop: onStop, bash: onBash })[rest[0]]?.() } catch { /* A hook never gets in a session's way. */ } return 0 }
+  if (command === 'update') return update(rest, say)
   const { words, o } = options(rest)
   if (o.help || ['help', '--help', '-h'].includes(command)) { say(HELP); return 0 }
   if (['version', '--version', '-v'].includes(command)) { say(version()); return 0 }
@@ -147,7 +152,7 @@ async function main() {
   }
   if (command === 'clean') {
     const repo = open(); const n = sweep(repo); const runs = join(repo.dir, 'runs'); const old = existsSync(runs) ? readdirSync(runs).sort().slice(0, -20) : []
-    for (const r of old) rmSync(join(runs, r), { recursive: true, force: true })
+    for (const r of old) for (const d of [runs, join(repo.dir, 'held')]) rmSync(join(d, r), { recursive: true, force: true })
     say(`Removed ${n} throwaway copies and ${old.length} old results.`); return 0
   }
   if (command === 'doctor') {
@@ -161,4 +166,4 @@ async function main() {
   throw new Stop(`Unknown command ${command}. Run: tstack help`)
 }
 
-main().then((code) => { process.exitCode = code }, (e) => { console.error(e instanceof Stop ? `tstack: ${e.message}` : e); process.exitCode = e instanceof Stop ? e.code : 2 })
+main().then((code) => { process.exitCode = code }, (e) => { console.error(e instanceof Stop ? mask(`tstack: ${e.message}`) : e); process.exitCode = e instanceof Stop ? e.code : 2 })

@@ -6,13 +6,16 @@ You are working for Tayler on a company's machine. tstack is Tayler's way of wor
 
 1. Everything runs on this machine. The company has its own pipeline and its own review process. You don't edit its CI files, and you don't need them to change.
 2. Never push, open or edit a pull request, merge, deploy, or post to chat or a ticket unless Tayler asks for that action in the chat. A yes covers that one action.
-3. Change no tracked file during setup. Everything tstack writes goes in `.tstack/` and `.claude/skills/verify-*/`, which `tstack init` hides from git.
-4. The repository's own rules, in its CLAUDE.md, AGENTS.md, contributing guide and lint config, win over tstack's.
+3. Change no tracked file during setup. Everything tstack writes goes in `.tstack/`, `.claude/skills/verify-*/` and `.claude/skills/*-verify/`, which `tstack init` hides from git.
+4. The repository's own rules, in its CLAUDE.md, AGENTS.md, contributing guide and lint config, win over tstack's. So do Tayler's own rules in `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`. Read both before you start, since a company's process may ask for a spec, a plan or a failing test to be pushed before any code. When a rule needs a push Tayler hasn't approved, stop and ask.
 5. Never print, copy or commit a secret. Checks use the test accounts and local services the repository already documents. If a check needs a credential you don't have, ask.
+6. Never use a real person's data. Tests, logs, screenshots, examples and questions to Codex hold made-up data only.
 
 ## Set up the machine
 
 Run `tstack doctor --live`. Every line should say `ok`, and Codex should answer. A `BAD` line says what to fix. If Codex can't sign in, tell Tayler and wait, since it is the reviewer. If the shell has no `tstack`, use `node <tstack>/bin/tstack.mjs`.
+
+Ask Tayler which formats of personal data the company uses, such as a customer or account number, and which made-up range is allowed. Put them in `~/.tstack/private-data.json`, the way START-HERE.md shows, and run `tstack doctor` to see that they are read. Never put them in a repository.
 
 ## Set up a repository
 
@@ -68,11 +71,11 @@ Keep the map true. When you add a feature, add its check in the same piece of wo
 | 0 | PASS for this exact commit | Report it |
 | 1 | A stage found a problem | Fix the cause, commit, run it again |
 | 2 | Something isn't set up, and nothing was judged | Follow the message. This is never a pass |
-| 3 | Review blocked the limit of rounds | Stop. Show Tayler the open findings |
+| 3 | Review blocked the limit of rounds, or something looks like personal data | Stop. Show Tayler the open findings, or the file, line and kind it names |
 
 The report, each log, Codex's answer and the evidence are in `.tstack/runs/<time>-<commit>/`. Start with `report.md`.
 
-Never get past a stage by loosening it. Removing a gate, turning off `requireSeenFailing`, setting `unmapped` to `note`, deleting an assertion and `tstack review --reset` are Tayler's decisions. If you think a finding is wrong, say so with your reason and let Tayler decide.
+Never get past a stage by loosening it. Removing a gate, turning off `requireSeenFailing`, setting `unmapped` to `note`, deleting an assertion, changing `private-data.json` and `tstack review --reset` are Tayler's decisions. If you think a finding is wrong, say so with your reason and let Tayler decide.
 
 ## Use Codex well
 

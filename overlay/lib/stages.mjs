@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, cpSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { JUDGE, REVIEW, ask, pick } from './ai.mjs'
+import { find, holdBack, inPatch, rules, seen } from './private.mjs'
 import { added, copyOf, features, git } from './repo.mjs'
 import { Stop, matches, readJson, run, tail, writeJson } from './sh.mjs'
 
@@ -21,6 +22,10 @@ const SECRETS = [
 export function scan(change, config) {
   const block = []; const note = []
   for (const f of change.files) if (f.status !== 'D' && /(^|\/)\.env(\.(?!example|sample|template)[^/]*)?$/.test(f.path)) block.push(`${f.path}: an env file is in the change`)
+  const { hits, unread } = inPatch(change.patch); block.push(...hits.map((h) => `${h}. Use made-up data`), ...find(change.messages).map((h) => `A commit message: looks like a ${h.name}. Use made-up data`))
+  // A push sends every commit, so one that a later commit cleaned up still counts.
+  if (!hits.length) block.push(...inPatch(change.history).hits.map((h) => `${h}, in an earlier commit on this branch. A later commit doesn't take it out of the history, so make the branch again without it`))
+  if (unread.length) note.push(`tstack can't look for personal data in these files, which are not text: ${unread.join(', ')}`)
   const lines = added(change.patch)
   for (const l of lines) {
     const at = `${l.file}:${l.line}`
@@ -107,7 +112,7 @@ export async function review({ repo, config, change, into, say, tool, reset, not
       earlier: last?.blocking.length ? `This is round ${rounds.length + 1}. The last round blocked on these findings:\n${JSON.stringify(last.blocking, null, 1)}\n\nAnswer each one in "earlier", with the same title. List one that is not fixed as a blocking finding again. ${known ? `What changed since that round is in ${join(into, 'since-last-round.diff')}. ` : ''}Block on something new only when those later edits caused it, or when it loses data, opens a security hole or breaks the feature.` : 'This is the first round, so "earlier" is an empty list.',
     }),
   })
-  const blocking = answer.findings.filter((f) => f.severity === 'blocking'); const small = answer.findings.filter((f) => f.severity === 'note').map((f) => `${f.file}:${f.line} ${f.title}. ${f.why}`)
+  const blocking = answer.findings.filter((f) => f.severity === 'blocking'); const small = [...seen(join(into, 'review.log')), ...answer.findings.filter((f) => f.severity === 'note').map((f) => `${f.file}:${f.line} ${f.title}. ${f.why}`)]
   writeJson(path, { ...all, [change.branch]: [...rounds, { at: new Date().toISOString(), by: who, head: change.head, print: change.print, blocking, notes: small }] })
   return { ok: blocking.length === 0, by: who, summary: answer.summary, notes: small, problems: blocking.map((f) => `${f.file}:${f.line} ${f.title}\n  Why: ${f.why}\n  Fix: ${f.fix}`) }
 }
@@ -140,11 +145,14 @@ export async function verify({ repo, config, change, into, say, tool }) {
   if (problems.length) return { ok: false, problems, notes }
   const who = pick(tool ?? config.judge.tool, change.messages)
   writeFileSync(join(into, 'change.diff'), change.patch)
+  const aside = join(repo.dir, 'held', basename(into)); const held = rules().pictures ? 0 : holdBack(join(into, 'evidence'), aside)
+  if (held) { notes.push(`${held} screenshot(s) or other file(s) were held back from the judge, since tstack can't look inside them: ${aside}`); say(`  ${notes.at(-1)}`) }
   say(`  ${who} is judging the evidence`)
   const answer = await ask({
     ...config.judge, tool: who, schema: JUDGE, dir: repo.top, also: into, into, name: 'judge', images: pictures(join(into, 'evidence')).slice(0, 8),
-    prompt: fill('judge.md', { diff: join(into, 'change.diff'), messages: change.messages.trim(), evidence: join(into, 'evidence'), features: JSON.stringify(touched.map(({ id, title, proves, checks }) => ({ id, title, proves, checks })), null, 1), ran: JSON.stringify(ran, null, 1) }),
+    prompt: fill('judge.md', { diff: join(into, 'change.diff'), messages: change.messages.trim(), evidence: join(into, 'evidence'), held: held ? 'The checks also saved pictures or other files that were held back, because they could show personal data. Judge from the text, and don\'t go looking for them.' : '', features: JSON.stringify(touched.map(({ id, title, proves, checks }) => ({ id, title, proves, checks })), null, 1), ran: JSON.stringify(ran, null, 1) }),
   })
+  for (const w of seen(join(into, 'judge.log'))) { notes.push(w); say(`  ${w}`) }
   for (const f of touched) {
     const v = answer.features.find((a) => a.id === f.id)
     if (!v) problems.push(`Feature ${f.id}: the judge gave no verdict.`)

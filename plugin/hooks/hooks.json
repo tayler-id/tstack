@@ -1,8 +1,8 @@
 {
   "description": "Turns tstack on as a session starts, asks once for tstack run on committed work, and refuses merges and pushes to the base branch in repositories set up with tstack init.",
   "hooks": {
-    "SessionStart": [{ "hooks": [{ "type": "command", "command": "command -v node >/dev/null 2>&1 || exit 0; node \"${CLAUDE_PLUGIN_ROOT}/bin/tstack.mjs\" hook start", "timeout": 10 }] }],
-    "Stop": [{ "hooks": [{ "type": "command", "command": "command -v node >/dev/null 2>&1 || exit 0; node \"${CLAUDE_PLUGIN_ROOT}/bin/tstack.mjs\" hook stop", "timeout": 20 }] }],
-    "PreToolUse": [{ "matcher": "Bash", "hooks": [{ "type": "command", "command": "command -v node >/dev/null 2>&1 || exit 0; node \"${CLAUDE_PLUGIN_ROOT}/bin/tstack.mjs\" hook bash", "timeout": 10 }] }]
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/bin/tstack.sh\" hook start", "timeout": 10 }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/bin/tstack.sh\" hook stop", "timeout": 20 }] }],
+    "PreToolUse": [{ "matcher": "Bash", "hooks": [{ "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/bin/tstack.sh\" hook bash", "timeout": 10 }] }]
   }
 }
