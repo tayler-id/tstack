@@ -13,7 +13,14 @@ tstack doctor --live
 
 The install copies the plugin to `~/.claude/skills/tstack` and backs up every file it changes. `doctor` lists what works and what is missing. `--live` asks Codex one small question, so you know the reviewer answers.
 
-Claude Code puts the plugin's name in front of its commands, so each command in this guide is typed with `tstack:`, such as `/tstack:tayler-mode`. The [Claude Code adapter](../harness/claude-code.md) maps the Cursor names some skills still use.
+When Codex is on the machine, the same install adds tstack to it. Type `$tstack:tayler-mode` there, and run `/hooks` once to trust the two hooks. To add it to Codex alone, from GitHub:
+
+```sh
+codex plugin marketplace add tayler-id/tstack
+codex plugin add tstack@tstack
+```
+
+Claude Code puts the plugin's name in front of its commands, so each command in this guide is typed with `tstack:`, such as `/tstack:tayler-mode`. The [Claude Code adapter](../harness/claude-code.md) maps the Cursor names some skills still use, and the [Codex adapter](../harness/codex.md) does the same there.
 
 ## Pick your models
 

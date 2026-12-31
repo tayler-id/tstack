@@ -1,6 +1,13 @@
 // Hand edits, made after the rename. Each `old` must be in its file exactly once (or `all: true`), so an upstream
 // release that rewrites one of these lines stops the build here instead of shipping half an edit.
-export const VERSION = '1.0.0'
+export const VERSION = '1.1.0'
+
+// One line that many skills share. `skills` is how many hold it, so a release that rewords it stops the build.
+export const SHARED = [{
+  old: 'In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in tstack skills to Claude Code.',
+  now: 'Once per session, before you follow this skill, read the adapter for the tool you run in. It maps the tool names in tstack skills. In Claude Code that is [claude-code.md](../../docs/harness/claude-code.md), and in Codex it is [codex.md](../../docs/harness/codex.md).',
+  skills: 23,
+}]
 
 // The pictures carry the old brand, and overlay/ has its own README, manifests, setup and shipping pages.
 export const REMOVED = [
@@ -52,7 +59,7 @@ export const EDITS = [
   // Pages that pointed at the public copy, Cursor's installer or the automation pack.
   { file: help, old: 'The links here point into the installed plugin, which the user may not be able to open, so give the user the file\'s public copy: `https://github.com/cursor/plugins/blob/main/tstack/` followed by its path.', now: 'The links here point into the installed plugin, `~/.claude/skills/tstack`, so give the user the file\'s full local path.' },
   { file: help, old: '1. Install with `/add-plugin tstack` in chat, or from Customize in the sidebar.', now: '1. Install with `node install.mjs` from the tstack package, then run `tstack doctor`. In a repository, run `tstack init` once.' },
-  { file: help, old: 'tstack is built for Cursor, and it also installs in Claude Code with `/plugin marketplace add cursor/plugins`, then `/plugin install tstack@cursor-plugins`. There, each command takes', now: 'tstack runs in Claude Code, where each command takes' },
+  { file: help, old: 'tstack is built for Cursor, and it also installs in Claude Code with `/plugin marketplace add cursor/plugins`, then `/plugin install tstack@cursor-plugins`. There, each command takes', now: 'tstack runs in Claude Code and Codex. In Codex, type `$tstack:tayler-mode`, and see [the Codex adapter](../../docs/harness/codex.md). In Claude Code, each command takes' },
   { file: help, old: '| Find their way around tstack | `/tayler-help` |', now: '| Prove a change on this machine with gates, a Codex review and the features it touches | [`/local-verify`](../local-verify/SKILL.md) |\n| Clean AI habits out of a diff before commit | [`/deslop`](../deslop/SKILL.md) |\n| Drive a web page or an Electron app | [`/control-ui`](../control-ui/SKILL.md) |\n| Drive a command line or terminal app | [`/control-cli`](../control-cli/SKILL.md) |\n| Find their way around tstack | `/tayler-help` |' },
   { file: 'skills/automate-me/SKILL.md', old: 'Commit and open a PR. Don\'t push to main directly.', now: 'Commit it. Push or open a PR only when the user asks.' },
   { file: 'skills/maintain-verification-skill/SKILL.md', old: '6. **Ship or stop.** For changed: one PR of proven corrections, re-read every changed file first.', now: '6. **Ship or stop.** For changed: one local commit of proven corrections, or the edited files when git ignores them, re-read every changed file first. Open a PR only when the user asks.' },

@@ -12,7 +12,7 @@ const PACKAGE = process.env.TSTACK_PACKAGE ?? join(ROOT, 'release', `tstack-${VE
 const at = (t) => {
   const home = join(temp(t), 'home with space'); mkdirSync(home); const f = fakes(home); const env = { ...f.env }; delete env.CLAUDE_CONFIG_DIR; delete env.CODEX_HOME
   const run = (script, ...a) => { const r = spawnSync(process.execPath, [join(PACKAGE, script), ...a], { env, encoding: 'utf8' }); return { code: r.status, text: r.stdout + r.stderr } }
-  return { home, env, run, read: (p) => readFileSync(join(home, p), 'utf8'), all: () => readdirSync(home, { recursive: true }).map(String).filter((p) => !/^(bin|answers|\.tstack)(\/|$)/.test(p)).sort() }
+  return { home, env, run, read: (p) => readFileSync(join(home, p), 'utf8'), all: () => readdirSync(home, { recursive: true }).map(String).filter((p) => !/^(bin|answers|plugin\.log|\.tstack)(\/|$)/.test(p)).sort() }
 }
 describe('install', { concurrency: 4 }, () => {
   test('into an empty home: doctor is clean, a second run changes nothing, and uninstall takes it all back', (t) => {
@@ -39,6 +39,16 @@ describe('install', { concurrency: 4 }, () => {
     const h = at(t); const copy = join(h.home, '..', 'broken'); cpSync(PACKAGE, copy, { recursive: true }); appendFileSync(join(copy, 'plugin/README.md'), 'x')
     const r = spawnSync(process.execPath, [join(copy, 'install.mjs')], { env: h.env, encoding: 'utf8' }); assert.equal(r.status, 2); assert.match(r.stderr, /damaged/); assert.ok(!existsSync(join(h.home, '.claude')))
     put(h.home, { '.claude/settings.json': '{ // note\n}' }); assert.equal(h.run('install.mjs').code, 0); assert.equal(h.read('.claude/settings.json'), '{ // note\n}')
+  })
+  test('Codex gets the plugin from a folder that stays, an old Codex is told, and --no-codex leaves it alone', (t) => {
+    const h = at(t); const log = () => { try { return h.read('plugin.log') } catch { return '' } }
+    assert.equal(h.run('install.mjs', '--no-codex').code, 0); assert.equal(log(), ''); assert.ok(!existsSync(join(h.home, '.codex')))
+    h.run('install.mjs', '--dry-run'); assert.doesNotMatch(log(), /add/)
+    assert.match(h.run('install.mjs').text, /codex {8}the tstack plugin/); assert.ok(log().includes(`marketplace add ${join(h.home, '.tstack/codex')}\nadd tstack@tstack\n`), log())
+    const m = JSON.parse(h.read('.tstack/codex/.agents/plugins/marketplace.json')); assert.ok(existsSync(join(h.home, '.tstack/codex', m.plugins[0].source.path, '.codex-plugin/plugin.json')))
+    h.run('install.mjs', '--no-codex'); assert.ok(existsSync(join(h.home, '.tstack/codex/plugin/plugin.json')), 'a later --no-codex keeps what Codex loads from')
+    h.run('uninstall.mjs'); assert.match(log(), /remove tstack@tstack\nmarketplace remove tstack\n$/); assert.ok(!existsSync(join(h.home, '.tstack/codex')))
+    h.env.FAKE_PLUGIN = 'none'; assert.match(h.run('install.mjs').text, /this version has no plugins/)
   })
   test('the package scan sees each kind of thing that must not ship', (t) => {
     const d = temp(t); assert.deepEqual(problems(PACKAGE), [])

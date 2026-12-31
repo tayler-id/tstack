@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 const FROM = dirname(fileURLToPath(import.meta.url)); const HOME = homedir()
 const args = process.argv.slice(2); const dry = args.includes('--dry-run'); const replace = args.includes('--replace')
 const unknown = args.filter((a) => !['--dry-run', '--replace', '--plugin-only', '--no-codex'].includes(a))
-if (unknown.length) { console.error(`Unknown option ${unknown.join(' ')}.\nUse: node install.mjs [--dry-run] [--replace] [--plugin-only] [--no-codex]\n  --dry-run      say what would change and change nothing\n  --replace      replace a skill, agent or command of yours that has the same name (backed up first)\n  --plugin-only  only the tstack plugin and command, no other skills, rules or CLAUDE.md block\n  --no-codex     leave ~/.codex alone`); process.exit(2) }
+if (unknown.length) { console.error(`Unknown option ${unknown.join(' ')}.\nUse: node install.mjs [--dry-run] [--replace] [--plugin-only] [--no-codex]\n  --dry-run      say what would change and change nothing\n  --replace      replace a skill, agent or command of yours that has the same name (backed up first)\n  --plugin-only  only the tstack plugin and command, no other skills, rules or CLAUDE.md block\n  --no-codex     leave Codex alone`); process.exit(2) }
 if (Number(process.versions.node.split('.')[0]) < 20) { console.error(`tstack needs Node 20 or newer. This is ${process.versions.node}.`); process.exit(2) }
 if (process.platform === 'win32') { console.error('On Windows, run this inside WSL.'); process.exit(2) }
 
@@ -67,6 +67,22 @@ if (existsSync(shim) && !mine(shim) && readFileSync(shim, 'utf8') !== script) { 
 if (!dry) { mkdirSync(dirname(shim), { recursive: true }); writeFileSync(shim, script); chmodSync(shim, 0o755); now.files[shim] = hash(shim) }
 say('  command      ~/.local/bin/tstack')
 
+/** Codex installs plugins from a marketplace folder it goes back to, so ours is a copy that stays in ~/.tstack/codex. */
+const CODEX = process.env.CODEX_HOME ?? join(HOME, '.codex'); const SHELF = join(STATE, 'codex')
+const codex = (...a) => spawnSync('codex', a, { encoding: 'utf8', timeout: 60_000, stdio: ['ignore', 'pipe', 'pipe'] })
+if (!args.includes('--no-codex') && codex('--version').status === 0) {
+  if (codex('plugin', 'marketplace', '--help').status !== 0) say('  codex        this version has no plugins, so it gets only the section in AGENTS.md')
+  else if (dry) say('  codex        the tstack plugin')
+  else {
+    backup(join(CODEX, 'config.toml')); mkdirSync(CODEX, { recursive: true })
+    for (const p of ['plugin', '.agents']) place(join(FROM, p), join(SHELF, p), { always: true })
+    codex('plugin', 'remove', 'tstack@tstack'); codex('plugin', 'marketplace', 'remove', 'tstack')
+    const shelf = codex('plugin', 'marketplace', 'add', SHELF); const added = shelf.status === 0 ? codex('plugin', 'add', 'tstack@tstack') : shelf
+    now.codex = true
+    say(added.status === 0 ? '  codex        the tstack plugin' : `  codex        FAILED to add the plugin: ${(added.stderr || added.error?.message || '').trim().split('\n')[0]}\n               Try: codex plugin marketplace add ${SHELF} && codex plugin add tstack@tstack`)
+  }
+} else if (old.codex) { now.codex = true; for (const [f, sum] of Object.entries(old.files)) if (f.startsWith(SHELF + '/')) now.files[f] = sum }
+
 if (!args.includes('--plugin-only')) {
   for (const kind of ['skills', 'agents', 'commands']) {
     const names = readdirSync(join(FROM, 'home', kind)).filter((n) => !n.startsWith('.')); const done = names.filter((n) => place(join(FROM, 'home', kind, n), join(CLAUDE, kind, n)))
@@ -87,7 +103,7 @@ if (!args.includes('--plugin-only')) {
     if (spawnSync('jq', ['--version']).status === 0) { place(join(FROM, 'home', 'statusline-command.sh'), join(CLAUDE, 'statusline-command.sh')); set(['statusLine'], { type: 'command', command: `bash "${join(CLAUDE, 'statusline-command.sh')}"` }) }
     if (now.settings.length > count) { backup(path); if (!dry) { mkdirSync(CLAUDE, { recursive: true }); writeFileSync(path, JSON.stringify(settings, null, 2) + '\n') }; say(`  settings     ${now.settings.length - count} keys that were not set`) }
   }
-  if (!args.includes('--no-codex') && spawnSync('codex', ['--version']).status === 0) block(join(process.env.CODEX_HOME ?? join(HOME, '.codex'), 'AGENTS.md'), readFileSync(join(FROM, 'home', 'CODEX.block.md'), 'utf8'))
+  if (!args.includes('--no-codex') && codex('--version').status === 0) block(join(CODEX, 'AGENTS.md'), readFileSync(join(FROM, 'home', 'CODEX.block.md'), 'utf8'))
 }
 
 if (!dry) {
@@ -98,4 +114,4 @@ if (!dry) {
 if (existsSync(BACKUP)) say(`\nThe files it replaced are in ${BACKUP}`)
 const onPath = (process.env.PATH ?? '').split(':').includes(join(HOME, '.local', 'bin'))
 if (!onPath) say(`\n~/.local/bin is not on your PATH. Add this line to ~/.zshrc (or ~/.bashrc), then open a new terminal:\n  export PATH="$HOME/.local/bin:$PATH"`)
-say(dry ? '\nNothing changed.' : '\nInstalled. Next: open a new terminal, run "tstack doctor --live", then restart Claude Code.')
+say(dry ? '\nNothing changed.' : '\nInstalled. Next: open a new terminal, run "tstack doctor --live", then restart Claude Code and Codex.')

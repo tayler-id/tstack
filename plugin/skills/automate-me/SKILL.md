@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Automate me
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in tstack skills to Claude Code.
+Once per session, before you follow this skill, read the adapter for the tool you run in. It maps the tool names in tstack skills. In Claude Code that is [claude-code.md](../../docs/harness/claude-code.md), and in Codex it is [codex.md](../../docs/harness/codex.md).
 
 A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
 

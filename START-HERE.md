@@ -9,11 +9,11 @@ This is your setup from home, renamed, brought up to the newest version and made
 
 ## Install
 
-Copy `tstack-1.0.0.zip` over, then:
+Copy `tstack-1.1.0.zip` over, then:
 
 ```sh
-unzip tstack-1.0.0.zip
-cd tstack-1.0.0
+unzip tstack-1.1.0.zip
+cd tstack-1.1.0
 node install.mjs --dry-run
 node install.mjs
 ```
@@ -27,6 +27,17 @@ tstack doctor --live
 ```
 
 It lists what works and asks Codex one small question. Fix each line that says `BAD`. Then start Claude Code and type `/tstack:`. You should see `tayler-mode` in the list.
+
+## In Codex
+
+The same install puts tstack in Codex when Codex is on the machine. Restart Codex, then:
+
+1. Type `$tstack` and pick `tstack:tayler-mode`, or write it out: `$tstack:tayler-mode fix the login redirect`.
+2. Run `/hooks` once and trust the two tstack hooks. Codex skips them until you do. One asks for `tstack run` after a commit, and the other stops a merge or a push to the main branch.
+
+When Codex writes the change, Claude reviews it, so neither one judges its own work.
+
+For Codex alone, without this package, run `codex plugin marketplace add tayler-id/tstack` and then `codex plugin add tstack@tstack`. That gives you the skills and hooks. The `tstack` command and your writing rules come only with this install.
 
 ## Hand it to the agent there
 

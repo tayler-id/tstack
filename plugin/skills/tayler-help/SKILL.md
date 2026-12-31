@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Tayler help
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in tstack skills to Claude Code.
+Once per session, before you follow this skill, read the adapter for the tool you run in. It maps the tool names in tstack skills. In Claude Code that is [claude-code.md](../../docs/harness/claude-code.md), and in Codex it is [codex.md](../../docs/harness/codex.md).
 
 Answer the user's question about tstack, hand them a prompt they can send, and link the file the answer came from. For a help question, don't start the work. The user asked how, and a tstack run spends real tokens, so let them send the prompt.
 
@@ -45,7 +45,7 @@ Installing changes nothing until the user invokes a skill. Only `/setup-tstack` 
 
 If cost is the worry, say where the tokens go and how to spend fewer. tstack spends extra tokens on subagents and review panels. Rerun `/setup-tstack` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the chat's model, which saves tokens when the chat runs on Auto or a cheaper model. A shorter panel list runs fewer subagents, one for each entry. Save `/tayler-mode` for work that needs rigor.
 
-tstack runs in Claude Code, where each command takes a `tstack:` prefix, such as `/tstack:tayler-mode`. The [Claude Code adapter](../../docs/harness/claude-code.md) maps the Cursor names, and a step that needs a Cursor-only feature, such as Bugbot or Automations, is skipped with a one-line note.
+tstack runs in Claude Code and Codex. In Codex, type `$tstack:tayler-mode`, and see [the Codex adapter](../../docs/harness/codex.md). In Claude Code, each command takes a `tstack:` prefix, such as `/tstack:tayler-mode`. The [Claude Code adapter](../../docs/harness/claude-code.md) maps the Cursor names, and a step that needs a Cursor-only feature, such as Bugbot or Automations, is skipped with a one-line note.
 
 Other tools can read the skills, because they use the Agent Skills format. But most workflow skills, including `/tayler-mode`, `/how`, and `/teach`, spawn Cursor subagents, some with per-role models, and Custom Modes and `/loop` are Cursor features, so those parts may not work there.
 

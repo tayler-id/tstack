@@ -6,7 +6,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statS
 import { spawnSync } from 'node:child_process'
 import { dirname, join, posix, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { EDITS, REMOVED, VERSION } from './edits.mjs'
+import { EDITS, REMOVED, VERSION, SHARED } from './edits.mjs'
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const BINARY = /\.(jpg|jpeg|png|gif|mp4|ico|woff2?)$/i
@@ -94,11 +94,16 @@ export function build() {
     if (n === 0 || (n > 1 && !all)) { problems.push(`${file}: an edit's text is there ${n} times: ${old.slice(0, 70)}`); continue }
     f.data = f.data.split(old).join(now); f.edited = true
   }
+  for (const { old, now, skills } of SHARED) {
+    const holders = [...files.values()].filter((f) => typeof f.data === 'string' && f.data.includes(old))
+    if (holders.length !== skills) problems.push(`a shared line is in ${holders.length} files, not ${skills}: ${old.slice(0, 70)}`)
+    for (const f of holders) { f.data = f.data.replace(old, () => now); f.edited = true }
+  }
   take(join(ROOT, 'overlay'), '', false)
   // Both upstream projects ask every copy to keep their notice.
   const license = files.get('LICENSE'); const second = readFileSync(join(ROOT, 'upstream/team-kit/LICENSE'), 'utf8')
   license.data = `${String(license.data).trim()}\n\n---\n\nThe skills deslop, control-cli and control-ui:\n\n${second.trim()}\n`; license.before = null
-  for (const m of ['plugin.json', '.claude-plugin/plugin.json']) if (files.has(m)) files.get(m).data = files.get(m).data.replace(/"version": "[^"]*"/, `"version": "${VERSION}"`)
+  for (const m of ['plugin.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json']) if (files.has(m)) files.get(m).data = files.get(m).data.replace(/"version": "[^"]*"/, `"version": "${VERSION}"`)
 
   for (const [path, f] of files) if (typeof f.data === 'string') problems.push(...checkText(path, f.edited ? null : f.before ?? null, f.data))
   problems.push(...checkLinks(files))

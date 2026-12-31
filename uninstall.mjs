@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Removes what install.mjs wrote: files nobody edited since, the marked sections, and the settings it added.
+import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, rmSync, rmdirSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -9,11 +10,12 @@ const STATE = join(homedir(), '.tstack'); const MANIFEST = join(STATE, 'manifest
 if (!existsSync(MANIFEST)) { console.error('tstack is not installed here: no ~/.tstack/manifest.json.'); process.exit(2) }
 const m = JSON.parse(readFileSync(MANIFEST, 'utf8')); let removed = 0; const kept = []
 const hash = (p) => createHash('sha256').update(readFileSync(p)).digest('hex')
+if (m.codex) for (const a of [['remove', 'tstack@tstack'], ['marketplace', 'remove', 'tstack']]) spawnSync('codex', ['plugin', ...a], { timeout: 60_000, stdio: 'ignore' })
 for (const [f, sum] of Object.entries(m.files)) {
   if (!existsSync(f)) continue
   if (hash(f) !== sum) { kept.push(f); continue }
   rmSync(f); removed++
-  for (let d = dirname(f); d.startsWith(m.claude + '/') && d !== m.claude && readdirSync(d).length === 0; d = dirname(d)) rmdirSync(d)
+  for (let d = dirname(f); [m.claude, STATE].some((top) => d.startsWith(top + '/')) && readdirSync(d).length === 0; d = dirname(d)) rmdirSync(d)
 }
 for (const path of m.blocks) {
   if (!existsSync(path)) continue

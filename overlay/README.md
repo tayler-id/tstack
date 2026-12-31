@@ -1,6 +1,6 @@
 # tstack
 
-Tayler's agent workflows for Claude Code. You give `/tstack:tayler-mode` a goal and a way to check it. It picks a playbook, runs the other skills as the steps need them, and proves the result on this machine before it calls the work done.
+Tayler's agent workflows for Claude Code and Codex. In Codex, type `$tstack:` where these pages say `/tstack:`. You give `/tstack:tayler-mode` a goal and a way to check it. It picks a playbook, runs the other skills as the steps need them, and proves the result on this machine before it calls the work done.
 
 ## Start here
 

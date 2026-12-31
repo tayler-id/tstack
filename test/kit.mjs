@@ -16,6 +16,7 @@ export function fakes(dir) {
 const fs = require('fs'), a = process.argv.slice(2), d = ${JSON.stringify(dir)}
 if (a[0] === '--version') { console.log('codex-cli 0.0.1'); process.exit(0) }
 if (a[0] === 'login') process.exit(0)
+if (a[0] === 'plugin') { fs.appendFileSync(d + '/plugin.log', a.slice(1).join(' ') + '\\n'); process.exit(process.env.FAKE_PLUGIN === 'none' ? 2 : 0) }
 if (a.includes('--help')) { console.log('--output-schema --ephemeral --color'); process.exit(0) }
 const prompt = fs.readFileSync(0, 'utf8'), kind = prompt.startsWith('You are judging') ? 'judge' : prompt.startsWith('You are reviewing') ? 'review' : 'ask'
 fs.appendFileSync(d + '/calls.jsonl', JSON.stringify({ kind, args: a, prompt, inner: process.env.TSTACK_INNER }) + '\\n')

@@ -54,7 +54,7 @@ Keep the map true. When you add a feature, add its check in the same piece of wo
 
 ## Do a task
 
-1. Start with `/tstack:tayler-mode`. If you can't run slash commands, read `<tstack>/skills/tayler-mode/SKILL.md` in full. In Claude Code also read `<tstack>/docs/harness/claude-code.md`, since some skills still use another editor's tool names.
+1. Start with `/tstack:tayler-mode`. If you can't run slash commands, read `<tstack>/skills/tayler-mode/SKILL.md` in full. Also read `<tstack>/docs/harness/claude-code.md`, or `codex.md` beside it when you run in Codex, since some skills still use another editor's tool names.
 2. It picks a playbook. Copy that playbook's steps into your todo list and work through them. A step you skip stays in the list with the reason.
 3. Work on a branch or worktree of your own. Make small commits. End each commit message with a `Co-Authored-By` line that names your model. When Codex is named there, Claude reviews in place of Codex.
 4. Run `tstack run` on the finished commit, with a 10-minute timeout or in the background.

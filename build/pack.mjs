@@ -35,12 +35,13 @@ export function problems(dir) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   execFileSync(process.execPath, [join(ROOT, 'build', 'build.mjs')], { stdio: 'inherit' })
   rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT, { recursive: true })
-  for (const p of ['plugin', 'home', 'install.mjs', 'uninstall.mjs', 'START-HERE.md', 'THIRD-PARTY-NOTICES.md']) cpSync(join(ROOT, p), join(OUT, p), { recursive: true, filter: (s) => !/\.DS_Store$|__pycache__/.test(s) })
+  for (const p of ['.agents', 'plugin', 'home', 'install.mjs', 'uninstall.mjs', 'START-HERE.md', 'THIRD-PARTY-NOTICES.md']) cpSync(join(ROOT, p), join(OUT, p), { recursive: true, filter: (s) => !/\.DS_Store$|__pycache__/.test(s) })
   cpSync(join(OUT, 'plugin', 'docs', 'AGENT-GUIDE.md'), join(OUT, 'AGENT-GUIDE.md'))
   const files = walk(OUT).map((f) => relative(OUT, f)).sort()
   writeFileSync(join(OUT, 'SHA256SUMS'), files.map((f) => `${createHash('sha256').update(readFileSync(join(OUT, f))).digest('hex')}  ${f}`).join('\n') + '\n')
   if (!own.length) console.warn('build/private-names.txt is missing, so only your user name and home folder are looked for.')
   const bad = problems(OUT)
+  for (const f of ['START-HERE.md', 'README.md']) if (!readFileSync(join(ROOT, f), 'utf8').includes(NAME)) bad.push(`${f}: does not name ${NAME}`)
   if (bad.length) { console.error(bad.join('\n')); console.error(`\n${bad.length} problem(s). No zip was made.`); process.exit(1) }
   const zip = join(ROOT, 'release', `${NAME}.zip`); if (existsSync(zip)) rmSync(zip)
   execFileSync('zip', ['-qrX', zip, NAME], { cwd: join(ROOT, 'release') })

@@ -1,0 +1,17 @@
+{
+  "name": "tstack",
+  "version": "1.1.0",
+  "description": "Tayler's agent workflows: playbooks, principles and a verification loop that runs on this machine.",
+  "author": { "name": "Tayler" },
+  "license": "MIT",
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "tstack",
+    "shortDescription": "Playbooks for real engineering work, proven on this machine",
+    "developerName": "Tayler",
+    "category": "Developer Tools",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "defaultPrompt": ["Use $tstack:tayler-mode for this task.", "Use $tstack:local-verify to set this repository up."]
+  }
+}

@@ -56,6 +56,10 @@ export function doctor() {
   const g = out('git', ['--version']); add(g.ok ? 'ok' : 'bad', 'git', g.ok ? g.text.trim() : 'not installed')
   const c = out('claude', ['--version'], { timeout: 30_000 }); add(c.ok ? 'ok' : 'bad', 'Claude Code', c.ok ? c.text.trim() : 'not on the PATH')
   const x = codexReady(); add(!x.ok ? 'bad' : x.signedIn ? 'ok' : 'warn', 'Codex', x.ok ? `${x.version}${x.signedIn ? ', signed in' : `. ${x.why}`}` : x.why)
+  if (x.ok) {
+    let toml = ''; try { toml = readFileSync(join(process.env.CODEX_HOME ?? join(homedir(), '.codex'), 'config.toml'), 'utf8') } catch { /* Codex has no settings yet */ }
+    const on = toml.includes('[plugins."tstack@tstack"]'); add(on ? 'ok' : 'warn', 'Codex plugin', on ? 'tstack@tstack. Run /hooks in Codex once to trust its two hooks.' : 'tstack is not in Codex. Run: node install.mjs')
+  }
   const here = join(claude, 'skills', 'tstack'); const manifest = readJson(join(here, '.claude-plugin', 'plugin.json'), null)
   add(manifest ? 'ok' : 'bad', 'Plugin', manifest ? `tstack ${manifest.version} at ${here}` : `not at ${here}. Run: node install.mjs`)
   if (manifest) {
