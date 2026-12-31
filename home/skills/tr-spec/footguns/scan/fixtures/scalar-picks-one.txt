@@ -1,0 +1,33 @@
+--- bad app/queries.py
+from sqlalchemy import select
+
+
+def by_email(db, email):
+    return db.scalar(select(User).where(User.email == email))  # FIRES
+
+
+def newest(db):
+    return db.execute(select(User)).first()  # FIRES
+
+
+def by_stmt(db, email):
+    stmt = select(User).where(User.email == email)
+    return db.scalar(stmt)  # FIRES
+--- good app/queries.py
+from sqlalchemy import func, select
+
+
+def by_email(db, email):
+    return db.execute(select(User).where(User.email == email)).scalar_one_or_none()
+
+
+def count(db):
+    return db.scalar(select(func.count()).select_from(User))
+
+
+def any_id(db):
+    return db.scalar(select(User.id).limit(1))
+
+
+def newest(db):
+    return db.execute(select(User).order_by(User.id.desc()).limit(1)).first()

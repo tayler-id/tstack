@@ -1,0 +1,19 @@
+--- bad app/config.py
+import os
+
+DATABASE_URL = os.getenv("DATABASE_URL")  # FIRES
+
+
+def get_settings():
+    return {"url": os.environ["DATABASE_URL"]}
+
+
+settings = get_settings()  # FIRES
+--- good app/config.py
+import os
+
+TIMEOUT_SECONDS = 5
+
+
+def database_url() -> str:
+    return os.environ["DATABASE_URL"]

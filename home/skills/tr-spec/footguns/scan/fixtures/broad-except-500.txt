@@ -1,0 +1,33 @@
+--- bad app/routes.py
+from fastapi import APIRouter, HTTPException
+
+router = APIRouter()
+
+
+@router.get("/items/{item_id}")
+def get_item(item_id: int) -> dict:
+    try:
+        return load(item_id)
+    except Exception:  # FIRES
+        raise HTTPException(500, "internal")
+--- good app/routes.py
+from fastapi import APIRouter, HTTPException
+
+router = APIRouter()
+
+
+@router.get("/items/{item_id}")
+def get_item(item_id: int) -> dict:
+    try:
+        return load(item_id)
+    except KeyError:
+        raise HTTPException(404, "no such item")
+
+
+def load_or_500(item_id):
+    try:
+        return load(item_id)
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(500, "internal")

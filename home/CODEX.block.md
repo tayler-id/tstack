@@ -1,0 +1,8 @@
+# tstack (Tayler)
+
+If your prompt asks you to review a diff, judge evidence or answer a question for tstack, do only that, read-only, and skip the rest of this section.
+
+- For an implementation, debugging or refactoring task that takes more than one step, read `~/.claude/skills/tstack/skills/tayler-mode/SKILL.md` and follow the playbook it picks. Use your own tools where it names one you don't have, and do a step yourself where it asks for a subagent you can't start.
+- Before you call a code change done, commit it on its own branch with a `Co-Authored-By: Codex <noreply@openai.com>` line, then run `tstack run` until it says PASS for that commit. That line makes Claude the reviewer, so you never judge your own work.
+- Never push, open or edit a pull request, merge, deploy or change CI unless the user asked for that action in this chat.
+- Follow the `unslop` skill for anything a person will read: `~/.claude/skills/unslop/SKILL.md`.

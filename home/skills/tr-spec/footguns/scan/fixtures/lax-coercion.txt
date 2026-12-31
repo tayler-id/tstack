@@ -1,0 +1,46 @@
+--- bad app/schemas.py
+from pydantic import BaseModel
+
+
+class OrderIn(BaseModel):
+    qty: int  # FIRES
+    gift: bool  # FIRES
+--- bad app/routes.py
+from fastapi import APIRouter
+
+router = APIRouter()
+
+
+@router.post("/orders", status_code=201)
+def create_order(body: OrderIn) -> dict:
+    return {}
+--- good app/schemas.py
+from typing import Annotated
+
+from pydantic import BaseModel, Field, StrictBool, StrictInt
+
+
+class OrderIn(BaseModel):
+    qty: Annotated[StrictInt, Field(ge=1)]
+    gift: StrictBool
+    priority: int = Field(default=0, strict=True)
+
+
+class PageQuery(BaseModel):
+    page: int = 1
+--- good app/routes.py
+from typing import Annotated
+
+from fastapi import APIRouter, Query
+
+router = APIRouter()
+
+
+@router.post("/orders", status_code=201)
+def create_order(body: OrderIn) -> dict:
+    return {}
+
+
+@router.get("/orders")
+def list_orders(query: Annotated[PageQuery, Query()]) -> dict:
+    return {}

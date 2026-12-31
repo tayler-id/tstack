@@ -1,0 +1,41 @@
+--- bad app/schemas.py
+from pydantic import BaseModel, ConfigDict
+
+
+class ItemIn(BaseModel):  # FIRES
+    model_config = ConfigDict(extra="forbid")
+
+    name: str  # FIRES
+--- bad app/routes.py
+from fastapi import APIRouter
+
+router = APIRouter()
+
+
+@router.post("/items", status_code=201)
+def create_item(body: ItemIn) -> dict:
+    return {}
+--- good app/schemas.py
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+Code = Annotated[str, StringConstraints(min_length=1, max_length=20)]
+
+
+class ItemIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: str = Field(min_length=1)
+    code: Code
+    nickname: str | None = None
+    qty: int = 1
+--- good app/routes.py
+from fastapi import APIRouter
+
+router = APIRouter()
+
+
+@router.post("/items", status_code=201)
+def create_item(body: ItemIn) -> dict:
+    return {}

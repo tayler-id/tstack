@@ -1,0 +1,5 @@
+.DS_Store
+/release/*/
+/.plugin-next/
+/upstream/
+/build/private-names.txt

@@ -1,0 +1,16 @@
+--- bad app/clock.py
+from datetime import datetime
+
+created = datetime.utcnow()  # FIRES
+
+
+def parse(ts):
+    return datetime.fromtimestamp(ts)  # FIRES
+--- good app/clock.py
+from datetime import UTC, datetime
+
+created = datetime.now(UTC)
+
+
+def parse(ts):
+    return datetime.fromtimestamp(ts, tz=UTC)

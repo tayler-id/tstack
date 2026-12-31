@@ -1,0 +1,15 @@
+--- bad app/db.py
+from sqlalchemy.orm import Session, sessionmaker
+
+SessionLocal = sessionmaker(engine)
+db = SessionLocal()  # FIRES
+other = Session(engine)  # FIRES
+--- good app/db.py
+from sqlalchemy.orm import sessionmaker
+
+SessionLocal = sessionmaker(engine)
+
+
+def get_db():
+    with SessionLocal() as db:
+        yield db

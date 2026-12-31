@@ -1,0 +1,24 @@
+--- bad app/main.py
+from fastapi import FastAPI
+
+app = FastAPI(lifespan=lifespan)
+
+
+@app.on_event("startup")  # FIRES
+def start():
+    pass
+
+
+app.add_event_handler("shutdown", stop)  # FIRES
+--- good app/main.py
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+
+@asynccontextmanager
+async def lifespan(app):
+    yield
+
+
+app = FastAPI(lifespan=lifespan)

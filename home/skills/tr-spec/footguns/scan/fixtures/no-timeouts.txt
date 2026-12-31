@@ -1,0 +1,8 @@
+--- bad app/db.py
+from sqlalchemy import create_engine
+
+engine = create_engine(URL, pool_pre_ping=True)  # FIRES
+--- good app/db.py
+from sqlalchemy import create_engine
+
+engine = create_engine(URL, pool_pre_ping=True, connect_args={"options": "-c statement_timeout=5000"})

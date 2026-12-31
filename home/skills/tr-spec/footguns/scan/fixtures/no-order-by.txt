@@ -1,0 +1,29 @@
+--- bad app/service.py
+from sqlalchemy import select, text
+
+
+def list_users(db):
+    return db.scalars(select(User)).all()  # FIRES
+
+
+def list_by_name(db):
+    return db.scalars(select(User).order_by(User.name)).all()  # FIRES
+
+
+def raw(db):
+    return db.execute(text("SELECT id FROM users")).all()  # FIRES
+--- good app/service.py
+from sqlalchemy import select, text
+
+
+def list_users(db):
+    return db.scalars(select(User).order_by(User.name, User.id)).all()
+
+
+def newest_first(db):
+    stmt = select(User).order_by(User.created_at.desc(), User.id.desc())
+    return db.scalars(stmt).all()
+
+
+def raw(db):
+    return db.execute(text("SELECT id FROM users ORDER BY id")).all()

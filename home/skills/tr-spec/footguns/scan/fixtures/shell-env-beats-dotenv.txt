@@ -1,0 +1,40 @@
+--- bad app/config.py
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    database_url: str
+--- bad tests/conftest.py
+from app.config import Settings
+
+
+def settings():
+    return Settings()  # FIRES
+
+
+def other_settings():
+    return Settings(_env_file=".env.test")  # FIRES
+--- good app/config.py
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    database_url: str
+--- good tests/conftest.py
+from app.config import Settings
+
+TEST_URL = "postgresql+psycopg://app:app@localhost/app_test"
+
+
+def settings():
+    return Settings(_env_file=None, database_url=TEST_URL)
+--- good tests/test_config.py
+import pytest
+
+from app.config import Settings
+
+
+def test_a_missing_url_fails(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    with pytest.raises(ValueError, match="database_url"):
+        Settings(_env_file=None)

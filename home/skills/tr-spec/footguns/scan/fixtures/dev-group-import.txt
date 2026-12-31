@@ -1,0 +1,24 @@
+--- bad pyproject.toml
+[project]
+name = "shop"
+dependencies = ["fastapi>=0.115"]
+
+[dependency-groups]
+dev = ["httpx>=0.28", "pytest>=9"]
+--- bad app/client.py
+import httpx  # FIRES
+from fastapi import FastAPI
+--- bad tests/test_client.py
+import httpx
+--- good pyproject.toml
+[project]
+name = "shop"
+dependencies = ["fastapi>=0.115", "httpx>=0.28"]
+
+[dependency-groups]
+dev = ["pytest>=9"]
+--- good app/client.py
+import httpx
+from fastapi import FastAPI
+--- good tests/test_client.py
+import pytest

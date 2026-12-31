@@ -1,0 +1,13 @@
+--- bad tests/test_admin.py
+def test_admin(app, client):
+    app.dependency_overrides[get_user] = lambda: "admin"  # FIRES
+    assert client.get("/admin").status_code == 200
+--- good tests/conftest.py
+import pytest
+
+
+@pytest.fixture
+def admin_client(app, client):
+    app.dependency_overrides[get_user] = lambda: "admin"
+    yield client
+    app.dependency_overrides.clear()

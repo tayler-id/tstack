@@ -1,0 +1,24 @@
+--- bad app/clock.py
+from datetime import datetime, time
+
+cutoff = datetime(2026, 1, 1)  # FIRES
+
+
+def opening(day):
+    return datetime.combine(day, time(9))  # FIRES
+
+
+def strip(stamp):
+    return stamp.replace(tzinfo=None)  # FIRES
+--- good app/clock.py
+from datetime import UTC, datetime, time
+
+cutoff = datetime(2026, 1, 1, tzinfo=UTC)
+
+
+def opening(day):
+    return datetime.combine(day, time(9), tzinfo=UTC)
+
+
+def to_utc(stamp):
+    return stamp.replace(tzinfo=UTC)

@@ -1,0 +1,32 @@
+--- bad app/lookup.py
+def find(items, key):
+    try:
+        return items[key]
+    except Exception:  # FIRES
+        return None
+
+
+def load(path):
+    try:
+        return open(path).read()
+    except:  # FIRES
+        return ""
+--- good app/lookup.py
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+def find(items, key):
+    try:
+        return items[key]
+    except KeyError:
+        return None
+
+
+def run(job):
+    try:
+        return job()
+    except Exception:
+        logger.exception("job failed")
+        raise

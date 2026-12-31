@@ -1,0 +1,24 @@
+--- bad app/routes.py
+from fastapi import APIRouter, Depends
+
+router = APIRouter()
+
+
+@router.get("/config", status_code=200)
+def read_config(settings=Depends(get_settings)) -> dict:
+    return {}
+--- bad tests/conftest.py
+def client(app):
+    app.dependency_overrides[_load_settings] = fake_settings  # FIRES
+--- good app/routes.py
+from fastapi import APIRouter, Depends
+
+router = APIRouter()
+
+
+@router.get("/config", status_code=200)
+def read_config(settings=Depends(get_settings)) -> dict:
+    return {}
+--- good tests/conftest.py
+def client(app):
+    app.dependency_overrides[get_settings] = fake_settings

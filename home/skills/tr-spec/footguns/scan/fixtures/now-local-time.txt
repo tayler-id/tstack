@@ -1,0 +1,11 @@
+--- bad app/clock.py
+from datetime import date, datetime
+
+started = datetime.now()  # FIRES
+today = date.today()  # FIRES
+--- good app/clock.py
+from datetime import UTC, datetime
+
+started = datetime.now(UTC)
+also = datetime.now(tz=UTC)
+today = datetime.now(UTC).date()

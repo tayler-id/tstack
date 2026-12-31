@@ -1,0 +1,10 @@
+--- bad app/seed.py
+def seed(db):
+    db.add(Provider(id=1, name="A"))  # FIRES
+    rows = [{"id": 2, "name": "B"}]  # FIRES
+    return rows
+--- good app/seed.py
+def seed(db):
+    db.add(Provider(name="A"))
+    rows = [{"name": "B"}]
+    return rows

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tstack",
+  "version": "0.0.0",
+  "description": "Tayler's agent workflows for Claude Code: playbooks, principles and a local verification loop that uses Codex as the second reviewer.",
+  "author": {
+    "name": "Tayler"
+  },
+  "license": "MIT",
+  "keywords": ["tstack", "tayler-mode", "workflow", "principles", "local-verify", "subagents", "unslop"]
+}

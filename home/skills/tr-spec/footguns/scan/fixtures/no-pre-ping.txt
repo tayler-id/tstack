@@ -1,0 +1,9 @@
+--- bad app/db.py
+from sqlalchemy import create_engine
+
+engine = create_engine(URL)  # FIRES
+--- good app/db.py
+from sqlalchemy import create_engine, pool
+
+engine = create_engine(URL, pool_pre_ping=True)
+script_engine = create_engine(URL, poolclass=pool.NullPool)

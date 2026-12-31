@@ -1,0 +1,20 @@
+--- bad app/errors.py
+from fastapi import FastAPI, HTTPException
+
+app = FastAPI()
+
+
+def register(app: FastAPI) -> None:
+    app.add_exception_handler(HTTPException, handle_http)  # FIRES
+
+
+@app.exception_handler(HTTPException)  # FIRES
+async def handle(request, error):
+    pass
+--- good app/errors.py
+from fastapi import FastAPI
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+
+def register(app: FastAPI) -> None:
+    app.add_exception_handler(StarletteHTTPException, handle_http)

@@ -1,0 +1,16 @@
+--- bad app/config.py
+import os
+
+
+def database_url() -> str:
+    return os.getenv("DATABASE_URL", "postgresql+psycopg:///dev")  # FIRES
+--- good app/config.py
+import os
+
+
+def database_url() -> str:
+    return os.environ["DATABASE_URL"]
+
+
+def log_level() -> str:
+    return os.getenv("LOG_LEVEL", "INFO")

@@ -1,0 +1,8 @@
+--- bad Dockerfile
+FROM python:3.14-slim
+COPY . /app
+RUN uv sync --frozen  # FIRES
+--- good Dockerfile
+FROM python:3.14-slim
+COPY . /app
+RUN uv sync --locked

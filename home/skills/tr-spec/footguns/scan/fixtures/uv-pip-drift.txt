@@ -1,0 +1,9 @@
+--- bad README.md
+# Shop
+
+If the import fails, run `uv pip install six`. FIRES
+--- good README.md
+# Shop
+
+If the import fails, run `uv add six`.
+Never use `uv pip install`, because uv.lock won't know about the package.

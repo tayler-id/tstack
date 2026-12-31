@@ -1,0 +1,14 @@
+--- bad app/db.py
+def get_db():
+    with SessionLocal() as db:
+        yield db
+        db.commit()  # FIRES
+--- good app/db.py
+def get_db():
+    with SessionLocal() as db:
+        yield db
+
+
+def save(db, row):
+    db.add(row)
+    db.commit()

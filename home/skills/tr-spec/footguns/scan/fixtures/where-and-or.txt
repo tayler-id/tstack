@@ -1,0 +1,18 @@
+--- bad app/queries.py
+from sqlalchemy import select
+
+
+def both(db):
+    return db.scalars(select(User).where(User.a == 1 and User.b == 2)).all()  # FIRES
+
+
+def either(db):
+    return db.scalars(select(User).where(User.a == 1 or User.b == 2)).all()  # FIRES
+--- good app/queries.py
+from sqlalchemy import and_, or_, select
+
+
+def both(db, a, b):
+    if a and b:
+        return db.scalars(select(User).where(and_(User.a == 1, User.b == 2))).all()
+    return db.scalars(select(User).where(or_(User.a == 1, User.b == 2))).all()

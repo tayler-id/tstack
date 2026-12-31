@@ -1,0 +1,25 @@
+--- bad app/routes.py
+from fastapi import APIRouter, Depends
+
+router = APIRouter()
+
+
+@router.get("/items")
+async def list_items(db=Depends(get_db)) -> list:  # FIRES
+    return db.scalars(select(Item)).all()
+--- good app/routes.py
+from contextlib import asynccontextmanager
+
+from fastapi import APIRouter, Depends
+
+router = APIRouter()
+
+
+@asynccontextmanager
+async def lifespan(app):
+    yield
+
+
+@router.get("/items")
+def list_items(db=Depends(get_db)) -> list:
+    return db.scalars(select(Item)).all()

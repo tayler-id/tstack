@@ -1,0 +1,21 @@
+--- bad app/models.py
+from enum import Enum
+
+
+class Status(str, Enum):  # FIRES
+    DRAFT = "draft"
+
+
+class Color(Enum):  # FIRES
+    RED = "red"
+--- good app/models.py
+from enum import Enum, StrEnum
+
+
+class Status(StrEnum):
+    DRAFT = "draft"
+
+
+class Level(Enum):
+    LOW = 1
+    HIGH = 2

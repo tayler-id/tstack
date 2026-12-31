@@ -1,0 +1,16 @@
+--- bad tests/users_tests.py
+def test_total():  # FIRES
+    assert 1 + 1 == 2
+--- bad tests/test_cart.py
+def check_total_includes_tax():  # FIRES
+    assert 110 == 110
+--- good tests/test_cart.py
+def assert_total(cart, expected):
+    assert sum(cart) == expected
+
+
+def test_total_includes_tax():
+    assert_total([100, 10], 110)
+--- good tests/conftest.py
+def helper():
+    return 1

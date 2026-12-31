@@ -1,0 +1,15 @@
+--- bad app/config.py
+URL = "postgresql://app:app@localhost/app"  # FIRES
+--- bad README.md
+Set `DATABASE_URL=postgres://app:app@localhost/app`. FIRES
+--- good app/config.py
+URL = "postgresql+psycopg://app:app@localhost/app"
+--- good README.md
+Set `DATABASE_URL=postgresql+psycopg://app:app@localhost/app`.
+--- good tests/test_config.py
+import pytest
+
+
+def test_a_url_without_a_driver_is_rejected():
+    with pytest.raises(ValueError, match="psycopg"):
+        Settings(database_url="postgresql://app:app@localhost/app")

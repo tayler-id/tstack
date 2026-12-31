@@ -1,0 +1,19 @@
+--- bad pyproject.toml
+[project]
+name = "shop"
+
+[tool.pytest.ini_options]  # FIRES
+testpaths = ["tests"]
+--- bad tests/test_x.py
+def test_x():
+    assert True
+--- good pyproject.toml
+[project]
+name = "shop"
+
+[tool.pytest.ini_options]
+strict = true
+testpaths = ["tests"]
+--- good tests/test_x.py
+def test_x():
+    assert True

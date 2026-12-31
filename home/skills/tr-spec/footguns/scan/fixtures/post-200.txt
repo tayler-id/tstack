@@ -1,0 +1,23 @@
+--- bad app/routes.py
+from fastapi import APIRouter
+
+router = APIRouter()
+
+
+@router.post("/items")  # FIRES
+def create_item() -> dict:
+    return {}
+--- good app/routes.py
+from fastapi import APIRouter
+
+router = APIRouter()
+
+
+@router.post("/items", status_code=201)
+def create_item() -> dict:
+    return {}
+
+
+@router.post("/items/{item_id}/archive", status_code=200)
+def archive_item(item_id: int) -> dict:
+    return {}

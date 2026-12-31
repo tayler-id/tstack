@@ -1,0 +1,21 @@
+--- bad tests/test_smoke.py
+def test_create(client):
+    client.post("/items", content='{"name": "a"}')  # FIRES
+--- bad README.md
+Smoke test:
+
+    curl -X POST http://localhost:8000/items -d '{"name":"a"}'  FIRES
+    curl -X POST http://localhost:8000/items FIRES \
+      -d '{"name":"b"}'
+--- good tests/test_smoke.py
+def test_create(client):
+    client.post("/items", json={"name": "a"})
+    client.post("/raw", content=b"{}", headers={"Content-Type": "application/json"})
+--- good README.md
+Smoke test:
+
+    curl -X POST http://localhost:8000/items -H 'Content-Type: application/json' -d '{"name":"a"}'
+    curl -X POST http://localhost:8000/items \
+      -H 'Content-Type: application/json' \
+      -d '{"name":"b"}'
+    curl -i http://localhost:8000/items

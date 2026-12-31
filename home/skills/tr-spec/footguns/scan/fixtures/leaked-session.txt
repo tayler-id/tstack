@@ -1,0 +1,16 @@
+--- bad app/db.py
+def get_db():
+    return SessionLocal()  # FIRES
+
+
+def get_db_too():
+    yield SessionLocal()  # FIRES
+--- good app/db.py
+def get_db():
+    with SessionLocal() as db:
+        yield db
+
+
+def get_db_from_app(request):
+    with request.app.state.sessionmaker() as db:
+        yield db

@@ -1,0 +1,19 @@
+--- bad app/wallets.py
+from sqlalchemy import select
+
+
+def lock(db, wallet_id):
+    return db.scalars(
+        select(Wallet).where(Wallet.id == wallet_id).with_for_update()  # FIRES
+    ).one()
+--- good app/wallets.py
+from sqlalchemy import select
+
+
+def lock(db, wallet_id):
+    return db.scalars(
+        select(Wallet)
+        .where(Wallet.id == wallet_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).one()

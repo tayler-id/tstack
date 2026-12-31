@@ -1,0 +1,29 @@
+--- bad pyproject.toml
+[project]
+name = "shop"
+dependencies = []
+
+[tool.pytest.ini_options]  # FIRES
+testpaths = ["tests"]
+--- bad app/__init__.py
+--- bad tests/test_main.py
+from app.main import create_app
+
+
+def test_app_starts():
+    assert create_app()
+--- good pyproject.toml
+[project]
+name = "shop"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+--- good app/__init__.py
+--- good tests/test_main.py
+from app.main import create_app
+
+
+def test_app_starts():
+    assert create_app()

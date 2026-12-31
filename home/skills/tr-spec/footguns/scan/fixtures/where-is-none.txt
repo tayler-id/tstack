@@ -1,0 +1,22 @@
+--- bad app/queries.py
+from sqlalchemy import select
+
+
+def active(db):
+    return db.scalars(select(User).where(User.deleted_at is None)).all()  # FIRES
+
+
+def some(db, ids):
+    return db.scalars(select(User).filter(User.id in ids)).all()  # FIRES
+--- good app/queries.py
+from sqlalchemy import select
+
+
+def active(db):
+    return db.scalars(select(User).where(User.deleted_at.is_(None))).all()
+
+
+def some(db, ids, user_id):
+    if user_id in ids:
+        return []
+    return db.scalars(select(User).filter(User.id.in_(ids))).all()

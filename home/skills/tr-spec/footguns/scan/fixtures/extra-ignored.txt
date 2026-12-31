@@ -1,0 +1,38 @@
+--- bad app/schemas.py
+from pydantic import BaseModel
+
+
+class ItemIn(BaseModel):  # FIRES
+    name: str
+--- bad app/routes.py
+from fastapi import APIRouter
+
+router = APIRouter()
+
+
+@router.post("/items", status_code=201)
+def create_item(body: ItemIn) -> dict:
+    return {}
+--- good app/schemas.py
+from pydantic import BaseModel, ConfigDict
+
+
+class StrictIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ItemIn(StrictIn):
+    name: str
+
+
+class ItemOut(BaseModel):
+    name: str
+--- good app/routes.py
+from fastapi import APIRouter
+
+router = APIRouter()
+
+
+@router.post("/items", status_code=201)
+def create_item(body: ItemIn) -> ItemOut:
+    return ItemOut(name=body.name)

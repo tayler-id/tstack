@@ -1,0 +1,22 @@
+--- bad app/main.py
+from fastapi import FastAPI
+
+app = FastAPI()  # FIRES
+--- bad tests/conftest.py
+from fastapi.testclient import TestClient
+
+
+def client(app):
+    with TestClient(app) as client:  # FIRES
+        yield client
+--- good app/main.py
+from fastapi import FastAPI
+
+app = FastAPI(redirect_slashes=False)
+--- good tests/conftest.py
+from fastapi.testclient import TestClient
+
+
+def client(app):
+    with TestClient(app, follow_redirects=False) as client:
+        yield client

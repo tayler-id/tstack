@@ -1,0 +1,30 @@
+--- bad app/service.py
+def save(db, row):
+    db.add(row)
+    db.commit()
+--- bad tests/conftest.py
+import pytest
+from sqlalchemy.orm import Session
+
+
+@pytest.fixture
+def db(engine):
+    with Session(engine) as session:  # FIRES
+        yield session
+--- good app/service.py
+def save(db, row):
+    db.add(row)
+    db.commit()
+--- good tests/conftest.py
+import pytest
+from sqlalchemy.orm import Session
+
+
+@pytest.fixture
+def db(engine):
+    with engine.connect() as connection:
+        outer = connection.begin()
+        session = Session(bind=connection, join_transaction_mode="create_savepoint")
+        yield session
+        session.close()
+        outer.rollback()

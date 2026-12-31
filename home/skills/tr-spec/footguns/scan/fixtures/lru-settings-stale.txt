@@ -1,0 +1,36 @@
+--- bad app/config.py
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    database_url: str
+
+
+@lru_cache
+def get_settings():
+    return Settings()
+--- bad tests/test_config.py
+def test_url(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg:///other")  # FIRES
+--- good app/config.py
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    database_url: str
+
+
+@lru_cache
+def get_settings():
+    return Settings()
+--- good tests/test_config.py
+from app.config import get_settings
+
+
+def test_url(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg:///other")
+    get_settings.cache_clear()
